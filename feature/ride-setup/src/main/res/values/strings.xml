@@ -14,8 +14,21 @@
     <string name="ride_setup_not_checked">Not checked yet</string>
     <string name="ride_setup_bicycle">Bicycle</string>
     <string name="ride_setup_wheel_circumference">Wheel circumference</string>
-    <string name="ride_setup_not_configured">Not configured</string>
+    <string name="ride_setup_wheel_mm">%1$d mm</string>
+    <string name="ride_setup_loading">Loading…</string>
+    <string name="ride_setup_gps_checking">Checking…</string>
+    <string name="ride_setup_gps_permission_needed">Permission needed</string>
+    <string name="ride_setup_gps_precise_needed">Precise location needed</string>
+    <string name="ride_setup_gps_location_off">Location is off</string>
+    <string name="ride_setup_gps_ready">Ready</string>
+    <string name="ride_setup_gps_permission_explanation">VELO needs your location while you ride to measure distance, speed and route. Location is only used while the app is recording and never leaves your phone.</string>
+    <string name="ride_setup_gps_blocked_explanation">Location permission was denied. Allow it in VELO\'s app settings to record rides with GPS.</string>
+    <string name="ride_setup_gps_precise_explanation">Approximate location is too coarse to measure distance and speed. Allow precise location.</string>
+    <string name="ride_setup_gps_location_off_explanation">Turn on location in your phone\'s settings to record rides with GPS.</string>
+    <string name="ride_setup_allow_location">Allow location</string>
+    <string name="ride_setup_open_app_settings">Open app settings</string>
+    <string name="ride_setup_turn_on_location">Turn on location</string>
     <string name="ride_setup_map_unavailable">Map preview is not available.\nRoutes are still recorded without a map.</string>
     <string name="ride_setup_start">Start ride</string>
-    <string name="ride_setup_recording_unavailable">Ride recording is not available in this build yet. It arrives with the GPS tracking milestone.</string>
+    <string name="ride_setup_recording_unavailable">Ride recording is not available in this build yet. It arrives with the live ride screen in the next milestone.</string>
 </resources>

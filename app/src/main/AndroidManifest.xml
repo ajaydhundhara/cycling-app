@@ -2,10 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        Milestone 1 requests no runtime permissions. Location, foreground-service and
-        Bluetooth permissions are added with the features that need them (Milestones 3, 4, 7).
+        Foreground location only, requested from Ride Setup. ACCESS_BACKGROUND_LOCATION is never
+        requested: recording continues in the background through a location foreground service
+        (Milestone 4). Bluetooth permissions arrive with Milestone 7.
         INTERNET is intentionally not declared: VELO is offline-only.
     -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:name=".VeloApplication"

@@ -71,6 +71,30 @@ JVM unit tests for logic and ViewModels; Robolectric for Compose UI and Hilt-wir
 
 Metres, metres/second, milliseconds, `Instant` (UTC). Conversion to km/h, mph, km, mi happens only in `core:common` formatters at the presentation edge. Goals are stored in metres even when entered in miles.
 
+## D-014 Tracking engine is pure Kotlin in `core:tracking` — Accepted (M3)
+
+`RideTrackingEngine` depends only on repository interfaces, `LocationProvider`, `MonotonicClock` and `java.time.Clock`, never on Android. The Android foreground service (M4) will host it. This lets the whole ride lifecycle (filtering, pauses, batching, failed writes, process death) be tested on the JVM with virtual time. `MonotonicClock` and `LocationProvider` live in `domain:repository` next to the other ports; their Android implementations are in `core:location`.
+
+## D-015 Recovery pointer is part of `RideRepository` — Accepted (M2), deviation from plan
+
+The plan listed a separate `TrackingStateRepository`. The recovery pointer is instead written by `RideRepository.startRide/checkpoint/finishRide` in the **same transaction** as the ride and its points, so the pointer can never disagree with stored data. A separate repository could not guarantee that atomicity.
+
+## D-016 Recovery counts the process-death gap as elapsed, never as moving — Accepted (M3)
+
+After a crash the ride resumes in PAUSED. Elapsed = stored elapsed + the wall-clock gap since the last checkpoint, because the ride was in progress. Moving time and distance are not extrapolated (no invented data). The next fix starts a new segment.
+
+## D-017 Start Ride stays disabled until Milestone 4 — Accepted (M3), deviation from plan
+
+The plan (M3 step 5) said Ride Preparation enables Start for GPS mode. Without the foreground service and the live-ride screen there is no way to see, pause or finish a ride, and recording would stop as soon as the app is backgrounded. Start therefore stays disabled, while Ride Preparation shows real GPS readiness and the permission flow. The engine is wired into the Hilt graph (verified by `DependencyGraphTest`) but not called from the UI.
+
+## D-018 Sensor and hybrid modes rejected by the engine until M7 — Accepted (M3)
+
+`start(SENSORS_ONLY | HYBRID)` returns `StartResult.UnsupportedMode` rather than silently recording GPS-only. The modes stay selectable in Ride Preparation, as before, and Start is disabled anyway (D-017).
+
+## D-019 Room database tests run under Robolectric — Accepted (M2)
+
+DAO, repository, transaction, cascade, index and schema-validation tests (`MigrationTestHelper` against the committed v1 JSON) run as JVM tests with Robolectric's SQLite, so they run in the device-less build. The same tests can move to `androidTest` if device SQLite behaviour differs. That has not been verified on a device yet.
+
 ---
 
 ## Open decisions (need review)
@@ -78,7 +102,7 @@ Metres, metres/second, milliseconds, `Instant` (UTC). Conversion to km/h, mph, k
 | ID | Question | Recommendation |
 |---|---|---|
 | O-1 | **Map provider** (Google Maps SDK vs MapLibre + offline tiles). | Defer until M5. MapLibre fits offline-first and avoids a Google API key; Google Maps gives better default tiles but needs network and Play Services. |
-| O-2 | **Devices without Google Play Services.** Spec fixes `FusedLocationProviderClient`, which needs GMS. | Keep Fused as primary; add a platform `LocationManager` fallback behind the same `LocationProvider` interface in M3. Needs approval since it extends a fixed decision. |
+| O-2 | **Devices without Google Play Services.** Spec fixes `FusedLocationProviderClient`, which needs GMS. | Still open: M3 ships Fused only. A platform `LocationManager` fallback can be added behind the same `LocationProvider` interface without touching the engine. Needs approval since it extends a fixed decision. On a GMS-less device, `start()` currently fails with `LocationUnavailable`. |
 | O-3 | **Application ID.** Using `com.velo.cycling` (debug: `.debug` suffix). | Confirm before first store upload — it cannot change afterwards. |
 | O-4 | **Chart library.** Spec suggests Vico (3.x available). | Adopt Vico in M5 unless its Compose M3 module conflicts with the BOM. |
 | O-5 | **targetSdk 37.** | Raise during M8 after reviewing Android 17 behaviour changes on a real device. |

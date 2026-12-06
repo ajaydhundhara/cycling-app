@@ -292,6 +292,27 @@ class RideTrackingEngineTest {
     }
 
     @Test
+    fun `failed finish keeps the ride paused with its data and can be retried`() = runTest {
+        val engine = engine(config = TrackingEngineConfig(flushPointCount = 100, flushIntervalMillis = 60_000))
+        val id = (engine.start(TrackingMode.GPS_ONLY) as StartResult.Started).rideId
+        rideNorth(speed = 5.0, seconds = 4)
+        repo.failNextWrite = IllegalStateException("disk full")
+
+        assertEquals(FinishResult.PersistenceFailed("disk full"), engine.finish())
+        assertEquals(TrackingStatus.PAUSED, engine.state.value.status)
+        assertEquals(1, engine.persistenceFailures.value)
+        assertFalse("location must stay stopped while paused", location.isStarted)
+        assertEquals("recovery pointer still set", id, repo.recovery?.rideId)
+        assertEquals(5, repo.points.value.getValue(id).size)
+
+        assertEquals(FinishResult.Finished(id), engine.finish())
+        assertEquals(RideStatus.COMPLETED, repo.rides.value.getValue(id).status)
+        assertEquals(5, repo.points.value.getValue(id).size)
+        assertNull(repo.recovery)
+        assertEquals(TrackingStatus.IDLE, engine.state.value.status)
+    }
+
+    @Test
     fun `interrupted ride is recovered paused with its data after process death`() = runTest {
         // Process 1 records 30 s, persisted by the 10 s time threshold, then dies.
         val process1 = CoroutineScope(backgroundScope.coroutineContext + Job())

@@ -37,7 +37,7 @@ Spacing 2/4/8/12/16/24/32/48 dp; screen horizontal padding 20 dp; large touch ta
 | Screen | M1 state |
 |---|---|
 | Home | Greeting by local time, full local date; Today metrics (distance, avg speed, moving time, rides); Daily goal progress (tap → Settings); This week bar chart; Recent rides with latest-route placeholder; Start cycling → Ride tab. Each section has an empty state; production shows empty states until ride data exists (M2) |
-| Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), status pills ("Not checked yet"), wheel circumference (not configured), Start disabled with explanation |
+| Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), real GPS status pill (Checking / Permission needed / Precise location needed / Location is off / Ready) with an explanation and one fix action (Allow location · Open app settings · Turn on location), re-checked on resume; Bluetooth pill "Not checked yet" (M7); wheel circumference from Room (read-only); Start disabled with explanation (D-017) |
 | History | Empty state |
 | Progress | Daily/Weekly/Monthly segmented control, empty state |
 | Profile | Privacy statement, goals summary, links: Settings (active), Bicycle/Sensors/Export (disabled, "Coming in a later update") |

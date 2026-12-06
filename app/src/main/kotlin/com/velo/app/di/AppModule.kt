@@ -5,6 +5,7 @@ import com.velo.core.common.ApplicationScope
 import com.velo.core.common.Dispatcher
 import com.velo.core.common.VeloDispatcher
 import com.velo.core.model.AppInfo
+import com.velo.core.tracking.TrackingEngineConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -38,6 +39,10 @@ object AppModule {
     /** Wall clock in the device's current zone. Inject this rather than calling `now()` directly. */
     @Provides
     fun provideClock(): Clock = Clock.systemDefaultZone()
+
+    /** GPS filter thresholds and persistence batching; defaults are documented in docs/TRACKING_ENGINE.md. */
+    @Provides
+    fun provideTrackingEngineConfig(): TrackingEngineConfig = TrackingEngineConfig()
 
     @Provides
     fun provideAppInfo(): AppInfo = AppInfo(

@@ -157,7 +157,20 @@ class RideTrackingEngine @Inject constructor(
 
         val final = buildSession(current, RideStatus.COMPLETED).copy(endedAt = clock.instant())
         val points = buffer.toList()
-        rideRepository.finishRide(final, points)
+        try {
+            rideRepository.finishRide(final, points)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Nothing is lost: the buffer and the stored ride are untouched. Location is already
+            // stopped, so the ride is left PAUSED (consistent with no GPS) and finish can be retried.
+            _persistenceFailures.value += 1
+            processor.breakSegment()
+            publish(TrackingStatus.PAUSED)
+            flush(force = true)
+            startTicker()
+            return FinishResult.PersistenceFailed(e.message ?: e::class.simpleName.orEmpty())
+        }
         buffer.clear()
         session = null
         _state.value = LiveRideState.Idle

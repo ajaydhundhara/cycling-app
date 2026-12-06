@@ -8,12 +8,16 @@
 | ViewModels | JUnit + kotlinx-coroutines-test + `MainDispatcherRule` + fakes | `src/test` of feature modules |
 | DataStore | Real DataStore on a `TemporaryFolder` | `core:datastore` |
 | Compose UI, Hilt navigation | Robolectric 4.18 + Compose UI test + Hilt testing | `src/test` (JVM-hosted) |
-| Room, migrations, service | AndroidX Test on device/emulator | `src/androidTest` (M2+) |
+| Room DAOs, transactions, schema | Robolectric + in-memory Room + `MigrationTestHelper` (D-019) | `core:database` `src/test` |
+| Tracking engine | JUnit + virtual time (`TestScope`), fake location/repository, monotonic clock = `testScheduler.currentTime` | `core:tracking` |
+| Foreground service | AndroidX Test on device/emulator | `src/androidTest` (M4) |
 | Real-world tracking | Manual protocol below | Physical devices |
 
 Compose tests use the `junit4.v2` rule (StandardTestDispatcher): wait for asynchronous work (`waitUntil`) instead of relying on eager execution. ViewModel tests keep a collector on `WhileSubscribed` flows via `backgroundScope`, as the UI does.
 
-Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)` (`MainDispatcherRule`), `testFixtures(projects.domain.repository)` (`FakeUserPreferencesRepository`).
+Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)` (`MainDispatcherRule`), `testFixtures(projects.domain.repository)` (`FakeUserPreferencesRepository`, `FakeRideRepository` with `failNextWrite`, `FakeLocationProvider` with `emit()`, `FakeBicycleSettingsRepository`).
+
+GPS fixes in tests are synthetic sequences built in test code (`Fixes.kt`, engine `rideNorth()`), never shipped in production sources.
 
 ## 2. Commands
 
@@ -47,12 +51,32 @@ Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)`
 | `NavigationTest` (Robolectric + Hilt) | all 5 tabs, Start cycling → Ride, Profile → Settings, theme/unit selection |
 | `AppLaunchTest` (instrumented) | launch smoke test — **compiled, not yet run on a device** |
 
-## 4. Planned (per spec §14)
+## 4. Milestones 2–3 coverage
 
-Unit: Haversine, speed, moving time, GPS filtering, jumps, CSC/HR decoding, wheel/cadence maths, counter rollover, daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
-Integration: Room persistence and migrations, repositories, ride lifecycle, service ↔ UI, sensor disconnect/recovery, session restoration.
+**Execution status (2026-12-06):** all **149** tests pass (`./gradlew test`), 0 failures, 0 skipped.
 
-## 5. Real-device protocol (from M4)
+| Test | Covers |
+|---|---|
+| `HaversineTest` | zero distance, 1° on equator and meridian, Berlin–Paris, symmetry, antimeridian short way, antipodal points (no NaN), metre-scale accuracy, coordinate validation |
+| `SpeedCalculatorTest` | speed from distance and monotonic interval, Doppler preferred when accurate, derived fallback when missing/unreliable, plausible-range clamp, average = distance ÷ moving time |
+| `MovementAndElevationTest` | start/stop hysteresis, sustained stop delay and its cancellation, elevation dead band and climbs/descents, median-of-3 max speed and full-window rule |
+| `GpsTrackProcessorTest` (19) | steady ride totals, first-fix anchor, stationary jitter adds nothing, stop delay, invalid/stale/out-of-order/duplicate/inaccurate rejection, stricter first fix, single jump rejected, persistent jump re-anchors, small displacement is not a jump, signal-gap and pause segments not bridged, derived speed, speed spike vs max speed, elevation, restore, signal states |
+| `RideTrackingEngineTest` (18) | start with recovery pointer, live metrics, finish with all points, batching by time and by count, pause/resume (elapsed runs, moving stops, new segment), invalid transitions, Bluetooth modes unavailable, no permission → nothing created, resume with location problems stays paused, rejected fixes not stored, signal loss not bridged, failed batch write retried, failed finish kept PAUSED and retried, process death → recover PAUSED with gap, nothing to recover, missing-ride pointer cleared, elapsed ticks before first fix |
+| `RoomRideRepositoryTest` (12) | full round trip incl. nulls, ordered points and segments, checkpoint/finish transactions, rollback on missing ride, foreign-ride points rejected, status filter and ordering, date range bounds, interrupted, cascade delete, 10 000-point batch |
+| `SchemaAndDeviceTest` (6) | required indexes, column storage types, v1 schema validation, bicycle defaults/validation, sensor upsert, SET NULL on sensor delete, unique address |
+| `LocationTest` (Robolectric) | `Location` → sample mapping incl. missing fields, availability from permissions + switch, start refused without permission / with location off |
+| `LocationPermissionResultTest` | precise / approximate / denied / permanently denied classification; only foreground permissions requested |
+| `LocationAndBicycleUseCasesTest` | availability distinct emissions, refresh delegation, bicycle defaults/updates |
+| `RideSetupViewModelTest` (6) | readiness for each permission/switch state, permanent denial, resume refresh, wheel circumference, start disabled |
+| `RideSetupScreenTest` (Robolectric, 5) | status text and the right action button per state, Start disabled, wheel value |
+| `DependencyGraphTest` (Robolectric + Hilt) | production graph provides engine (singleton), Fused provider, Room repositories, monotonic clock |
+
+## 5. Planned (per spec §14)
+
+Unit: CSC/HR decoding, wheel/cadence maths, counter rollover, daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
+Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recovery, service-restart session restoration.
+
+## 6. Real-device protocol (from M4)
 
 For each: start a ride, perform the condition for ≥ 5 min, finish, compare distance/time against a reference device, inspect the route and logs.
 

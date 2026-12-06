@@ -21,9 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.velo.core.designsystem.component.MapPlaceholder
 import com.velo.core.designsystem.component.SectionHeader
@@ -41,17 +44,47 @@ import com.velo.core.designsystem.component.VeloCard
 import com.velo.core.designsystem.component.VeloPrimaryButton
 import com.velo.core.designsystem.theme.VeloTheme
 import com.velo.core.model.TrackingMode
+import com.velo.core.permissions.openAppSettings
+import com.velo.core.permissions.openLocationSettings
+import com.velo.core.permissions.rememberLocationPermissionRequest
 
 @Composable
 internal fun RideSetupRoute(viewModel: RideSetupViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    RideSetupScreen(uiState = uiState, onSelectMode = viewModel::selectMode)
+    val context = LocalContext.current
+    val permissionRequest = rememberLocationPermissionRequest(viewModel::onPermissionResult)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshAvailability()
+        onPauseOrDispose {}
+    }
+    RideSetupScreen(
+        uiState = uiState,
+        onSelectMode = viewModel::selectMode,
+        onGpsAction = { action ->
+            when (action) {
+                GpsAction.REQUEST_PERMISSION -> permissionRequest.request()
+                GpsAction.OPEN_APP_SETTINGS -> context.openAppSettings()
+                GpsAction.OPEN_LOCATION_SETTINGS -> context.openLocationSettings()
+            }
+        },
+    )
+}
+
+/** The fix the rider can apply for the current [GpsReadiness]. */
+internal enum class GpsAction { REQUEST_PERMISSION, OPEN_APP_SETTINGS, OPEN_LOCATION_SETTINGS }
+
+internal fun GpsReadiness.action(): GpsAction? = when (this) {
+    GpsReadiness.PERMISSION_REQUIRED, GpsReadiness.PRECISE_LOCATION_REQUIRED -> GpsAction.REQUEST_PERMISSION
+    GpsReadiness.PERMISSION_BLOCKED -> GpsAction.OPEN_APP_SETTINGS
+    GpsReadiness.LOCATION_OFF -> GpsAction.OPEN_LOCATION_SETTINGS
+    GpsReadiness.CHECKING, GpsReadiness.READY -> null
 }
 
 @Composable
 internal fun RideSetupScreen(
     uiState: RideSetupUiState,
     onSelectMode: (TrackingMode) -> Unit,
+    onGpsAction: (GpsAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = VeloTheme.spacing
@@ -88,10 +121,23 @@ internal fun RideSetupScreen(
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
                     StatusPill(
-                        text = "${stringResource(R.string.ride_setup_gps)} · ${stringResource(R.string.ride_setup_not_checked)}",
-                        level = StatusLevel.UNAVAILABLE,
+                        text = "${stringResource(R.string.ride_setup_gps)} · ${stringResource(uiState.gpsReadiness.label())}",
+                        level = uiState.gpsReadiness.level(),
                         icon = Icons.Outlined.GpsFixed,
                     )
+                }
+                uiState.gpsReadiness.explanation()?.let { explanation ->
+                    Text(
+                        stringResource(explanation),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VeloTheme.colors.textSecondary,
+                        modifier = Modifier.padding(top = spacing.sm),
+                    )
+                }
+                uiState.gpsReadiness.action()?.let { action ->
+                    OutlinedButton(onClick = { onGpsAction(action) }, modifier = Modifier.padding(top = spacing.sm)) {
+                        Text(stringResource(action.label()))
+                    }
                 }
                 Row(Modifier.padding(top = spacing.sm)) {
                     StatusPill(
@@ -108,7 +154,8 @@ internal fun RideSetupScreen(
                     title = stringResource(R.string.ride_setup_wheel_circumference),
                     supporting = stringResource(R.string.ride_setup_bicycle),
                     icon = Icons.AutoMirrored.Outlined.DirectionsBike,
-                    value = stringResource(R.string.ride_setup_not_configured),
+                    value = uiState.wheelCircumferenceMm?.let { stringResource(R.string.ride_setup_wheel_mm, it) }
+                        ?: stringResource(R.string.ride_setup_loading),
                     enabled = false,
                 )
             }
@@ -131,6 +178,34 @@ internal fun RideSetupScreen(
             }
         }
     }
+}
+
+private fun GpsReadiness.label() = when (this) {
+    GpsReadiness.CHECKING -> R.string.ride_setup_gps_checking
+    GpsReadiness.PERMISSION_REQUIRED, GpsReadiness.PERMISSION_BLOCKED -> R.string.ride_setup_gps_permission_needed
+    GpsReadiness.PRECISE_LOCATION_REQUIRED -> R.string.ride_setup_gps_precise_needed
+    GpsReadiness.LOCATION_OFF -> R.string.ride_setup_gps_location_off
+    GpsReadiness.READY -> R.string.ride_setup_gps_ready
+}
+
+private fun GpsReadiness.level() = when (this) {
+    GpsReadiness.READY -> StatusLevel.OK
+    GpsReadiness.CHECKING -> StatusLevel.UNAVAILABLE
+    else -> StatusLevel.WARNING
+}
+
+private fun GpsReadiness.explanation() = when (this) {
+    GpsReadiness.PERMISSION_REQUIRED -> R.string.ride_setup_gps_permission_explanation
+    GpsReadiness.PERMISSION_BLOCKED -> R.string.ride_setup_gps_blocked_explanation
+    GpsReadiness.PRECISE_LOCATION_REQUIRED -> R.string.ride_setup_gps_precise_explanation
+    GpsReadiness.LOCATION_OFF -> R.string.ride_setup_gps_location_off_explanation
+    GpsReadiness.CHECKING, GpsReadiness.READY -> null
+}
+
+private fun GpsAction.label() = when (this) {
+    GpsAction.REQUEST_PERMISSION -> R.string.ride_setup_allow_location
+    GpsAction.OPEN_APP_SETTINGS -> R.string.ride_setup_open_app_settings
+    GpsAction.OPEN_LOCATION_SETTINGS -> R.string.ride_setup_turn_on_location
 }
 
 @Composable
@@ -168,6 +243,14 @@ private fun TrackingModeOption(mode: TrackingMode, selected: Boolean, onSelect: 
 @Composable
 private fun RideSetupPreview() {
     VeloTheme(darkTheme = true) {
-        RideSetupScreen(uiState = RideSetupUiState(selectedMode = TrackingMode.HYBRID), onSelectMode = {})
+        RideSetupScreen(
+            uiState = RideSetupUiState(
+                selectedMode = TrackingMode.HYBRID,
+                gpsReadiness = GpsReadiness.PERMISSION_REQUIRED,
+                wheelCircumferenceMm = 2105,
+            ),
+            onSelectMode = {},
+            onGpsAction = {},
+        )
     }
 }

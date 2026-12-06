@@ -13,35 +13,42 @@ Single-activity Compose app, MVVM + Clean Architecture, Gradle multi-module, Hil
         │
  Repository interfaces     domain:repository── pure Kotlin
         ▲ implements
- Data sources              core:datastore, core:database (M2), core:location (M3), core:bluetooth (M7)
+ Data sources              core:datastore, core:database, core:location, core:bluetooth (M7)
         ▲
+ Tracking engine           core:tracking (pure Kotlin) — state machine, GPS pipeline via domain:calculation
+        ▲ hosted by
  Tracking service          service:ride-tracking (M4) — owns active ride lifecycle
 ```
 
 ## 2. Modules
 
-### Present (Milestone 1)
+### Present (Milestones 1–3)
 
 | Module | Type | Purpose | Depends on |
 |---|---|---|---|
-| `app` | Android app | Application, `MainActivity`, nav graph, app-wide DI (dispatchers, scope, clock, AppInfo) | everything |
+| `app` | Android app | Application, `MainActivity`, nav graph, app-wide DI (dispatchers, scope, wall clock, `TrackingEngineConfig`, AppInfo) | everything |
 | `core:model` | JVM | Domain models/enums (`UserPreferences`, `TrackingMode`, `RideStatus`, …) | — |
 | `core:common` | JVM | `UnitConversions`, `MetricFormatter`, dispatcher/scope qualifiers | model |
 | `core:design-system` | Android/Compose | Theme + tokens + components | — |
 | `core:datastore` | Android | `DataStoreUserPreferencesRepository` + Hilt module | common, domain:repository |
-| `domain:repository` | JVM | Repository interfaces | model |
+| `core:database` | Android | Room `VeloDatabase` v1, DAOs, Room repositories + Hilt modules | common, domain:repository |
+| `core:location` | Android | `FusedLocationProvider`, `AndroidLocationAvailability`, `AndroidMonotonicClock` + Hilt bindings | common, domain:repository, play-services-location |
+| `core:permissions` | Android/Compose | Location permission request + classification, settings intents (UI helper, no DI) | — |
+| `core:tracking` | JVM | `RideTrackingEngine` state machine, batching, recovery | model, domain:repository, domain:calculation, common |
+| `domain:calculation` | JVM | Haversine, GPS filtering (`GpsTrackProcessor`), speed, movement, max speed, elevation | model |
+| `domain:repository` | JVM | Repository interfaces, `LocationProvider`, `MonotonicClock` | model |
 | `domain:usecase` | JVM | Use cases | domain:repository, common |
 | `feature:home` | Android/Compose | Home dashboard | design-system, usecase |
-| `feature:ride-setup` | Android/Compose | Ride preparation | 〃 |
+| `feature:ride-setup` | Android/Compose | Ride preparation (GPS readiness, permission flow, wheel circumference) | 〃 + core:permissions |
 | `feature:ride-history` | Android/Compose | History list | 〃 |
 | `feature:progress` | Android/Compose | Analytics | 〃 |
 | `feature:settings` | Android/Compose | Profile + Settings | 〃 |
 
 ### Planned
 
-See DECISIONS.md D-003 for the milestone in which each is introduced: `core:database`, `core:location`, `core:permissions`, `core:tracking`, `core:bluetooth`, `core:export`, `core:map-contract`, `domain:calculation`, `domain:analytics`, `service:ride-tracking`, `feature:live-ride`, `feature:ride-details`, `feature:sensor-management`, `feature:export`.
+See DECISIONS.md D-003 for the milestone in which each is introduced: `core:bluetooth`, `core:export`, `core:map-contract`, `domain:analytics`, `service:ride-tracking`, `feature:live-ride`, `feature:ride-details`, `feature:sensor-management`, `feature:export`.
 
-`domain:calculation` (Haversine, speed, moving time, filters, CSC decoding math) is pure Kotlin so the tracking engine's core is fully unit-testable.
+`domain:calculation` and `core:tracking` are pure Kotlin, so the whole GPS pipeline and ride lifecycle are unit-tested on the JVM with fakes and virtual time (D-014). CSC decoding maths joins `domain:calculation` in M7.
 
 ## 3. Rules
 
@@ -51,7 +58,8 @@ See DECISIONS.md D-003 for the milestone in which each is introduced: `core:data
 4. The tracking foreground service owns the active ride; UI observes its `StateFlow`.
 5. Immutable UI state classes; one `uiState: StateFlow` per ViewModel; events as plain functions.
 6. No circular module dependencies (Gradle enforces).
-7. Time comes from an injected `java.time.Clock` (wall clock) and, from M3, an injected monotonic time source.
+7. Time comes from an injected `java.time.Clock` (wall clock, timestamps only) and an injected `MonotonicClock` (all durations and speeds).
+8. Feature modules may use `core:permissions` (a UI helper), never data modules; the permission *state* reaches ViewModels through `ObserveLocationAvailabilityUseCase`.
 
 ## 4. Build logic
 
@@ -81,4 +89,4 @@ Type-safe Navigation Compose. Each feature exposes a `@Serializable` destination
 
 ## 7. Error handling
 
-DataStore read failures fall back to defaults; corrupt files are replaced. Room/IO failures are surfaced as UI error states, never swallowed silently. The tracking engine records gaps rather than inventing data.
+DataStore read failures fall back to defaults; corrupt files are replaced. Room/IO failures are surfaced as UI error states, never swallowed silently. The tracking engine records gaps rather than inventing data, returns typed results for every transition, keeps unwritten points buffered after a failed write, and counts failures in `persistenceFailures`.

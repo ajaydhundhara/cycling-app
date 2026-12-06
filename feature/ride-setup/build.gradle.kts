@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.velo.feature.ridesetup"
 }
+
+dependencies {
+    implementation(projects.core.permissions)
+}

@@ -21,6 +21,9 @@ sealed interface TransitionResult {
 sealed interface FinishResult {
     data class Finished(val rideId: UUID) : FinishResult
     data class InvalidState(val current: TrackingStatus) : FinishResult
+
+    /** The final write failed. The ride is kept PAUSED with all its data; finish can be retried. */
+    data class PersistenceFailed(val reason: String) : FinishResult
 }
 
 sealed interface RecoveryResult {

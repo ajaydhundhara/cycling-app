@@ -26,7 +26,7 @@
 ### M1 Foundation — ✅ complete
 Gradle + catalog + convention plugins · module skeleton · design system · 5-tab navigation + Settings · Home/Ride/History/Progress/Profile/Settings skeletons · DataStore preferences (D-006) · tests · docs.
 
-### M2 Database
+### M2 Database — ✅ complete (see notes)
 1. `core:database`: Room entities (DATABASE.md §3), converters, DAOs with Flow queries, indexes, FK cascades, `exportSchema`.
 2. Repository interfaces in `domain:repository` (`RideRepository`, `SensorDeviceRepository`, `BicycleSettingsRepository`, `TrackingStateRepository`) + Room implementations.
 3. Batch insert APIs; transactional `finalizeRide`.
@@ -35,13 +35,24 @@ Gradle + catalog + convention plugins · module skeleton · design system · 5-t
 6. Tests: DAO + repository (instrumented and Robolectric), migration test harness (v1 baseline), Room schema committed.
 7. Add Android Lint to CI tasks.
 
-### M3 GPS engine
+### M3 GPS engine — ✅ complete (see notes)
 1. `core:permissions` (location, notification) with rationale + denial flows.
 2. `core:location`: `LocationProvider` over Fused Location; GPS availability (provider enabled, permission state).
 3. `domain:calculation`: Haversine, speed, filters, jump detection, movement state, moving time.
 4. `RideTrackingEngine` state machine (in-process, not yet a service), `MonotonicClock`.
 5. Ride Preparation shows real GPS status and enables Start for GPS mode.
 6. Exhaustive unit tests for the pipeline with recorded/synthetic fix sequences (test-only data).
+
+**M2/M3 delivery notes.** Done: steps M2.1–3 and M2.6, plus M3.1–4 and M3.6. Changes to the plan:
+- `TrackingStateRepository` was folded into `RideRepository` for transactional atomicity (D-015).
+- Database tests run under Robolectric (D-019).
+- M3.5: GPS status is real, but Start stays disabled until M4 (D-017).
+
+Not done, carried forward:
+- M2.4: bicycle settings are shown read-only in Ride Preparation; the Settings editor is not built.
+- M2.5: Home is still not backed by Room. It needs the analytics buckets (M6) for today/weekly; recent rides can be wired in M5 with History.
+- M2.7: there is no CI.
+- Notification permission moves to M4 together with the service that needs it.
 
 ### M4 Live tracking
 `service:ride-tracking` foreground service + notification actions · persistence batching + `tracking_state` · `recover()` · `feature:live-ride` dashboard (high contrast, keep-awake) · active-ride bar in app shell · `core:map-contract` + placeholder renderer · service/lifecycle integration tests · real-device protocol run.
@@ -61,4 +72,4 @@ History list with filters (7/30 days/custom) · `feature:ride-details` · route 
 ## 3. Recommended versions (pinned in `gradle/libs.versions.toml`)
 
 AGP 9.5.3 · Gradle 9.9.3 · Kotlin 2.4.21 · KSP 2.3.15 · Compose BOM 2026.12.00 · Hilt 2.61 · Navigation 2.10.2 · Lifecycle 2.11.1 · Activity 1.13.0 · Core 1.19.1 · DataStore 1.3.0 · Coroutines 1.11.0 · Serialization 1.13.0 · Robolectric 4.18.1 · MockK 1.14.13 · Turbine 1.2.1.
-To add later: Room 2.8.5 (M2), play-services-location 21.4.0 (M3), Vico 3.4.0 (M5).
+Added: Room 2.8.5 (M2), play-services-location 21.4.0 (M3). To add later: Vico 3.4.0 (M5).

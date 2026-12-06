@@ -4,6 +4,17 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestones 2 and 3 (local persistence and GPS tracking engine)
+- `core:database`: Room schema v1 (`ride_session`, `ride_track_point`, `tracking_state`, `sensor_device`, `ride_sensor_sample`, `bicycle_settings`) with indexes, cascades and the exported schema. Transactional `startRide` / `checkpoint` / `finishRide` / `markInterrupted`. Room repositories for rides, bicycle settings and sensors.
+- `domain:calculation`: Haversine, `GpsTrackProcessor` (validity, staleness, duplicates, accuracy, jump detection with re-anchor, signal-gap segments), speed (Doppler/derived), movement hysteresis, median max speed, elevation gain.
+- `core:tracking`: `RideTrackingEngine`, a pure-Kotlin state machine (idle/active/paused) using monotonic time, with batched persistence (20 points / 10 s), failed-write retry, a retryable failed finish, and recovery after process death.
+- `core:location`: Fused Location provider (high accuracy, 1 s), location availability (permission + switch), `AndroidMonotonicClock`.
+- `core:permissions`: location permission request with permanent-denial detection and settings shortcuts.
+- Use cases: observe/refresh location availability, observe bicycle settings.
+- Ride Preparation: real GPS status with a fix action, re-checked on resume; wheel circumference from Room.
+- Manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (no background location).
+- Tests: 100 new tests (149 total), covering calculations, engine, Room (Robolectric), location, permissions, use cases, Ride Preparation and the Hilt graph.
+
 ### Changed — Milestone 1 completion pass
 - Home dashboard: full UI for today's metrics, daily goal progress, weekly distance bar chart (`SimpleBarChart` in the design system), recent ride cards and latest-route placeholder; sample data in previews only.
 - Home exposes `onOpenRide(id)` navigation callback (routes to History until Ride Details exists).

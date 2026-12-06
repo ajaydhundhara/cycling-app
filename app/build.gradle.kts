@@ -34,6 +34,9 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.designSystem)
     implementation(projects.core.datastore)
+    implementation(projects.core.database)
+    implementation(projects.core.location)
+    implementation(projects.core.tracking)
     implementation(projects.domain.repository)
     implementation(projects.domain.usecase)
 
