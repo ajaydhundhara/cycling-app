@@ -23,6 +23,8 @@ Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)`
 
 ## 3. Milestone 1 coverage
 
+**Execution status (2026-12-06):** the first five tests below ran and pass (19 tests). The rest compile but have **not been run yet**: every module that uses Robolectric needs `org.robolectric:nativeruntime-dist-compat:1.0.20`, and Maven Central kept answering HTTP 429 for that file in the build container. Run `./gradlew test` on a normal network to execute them.
+
 | Test | Covers |
 |---|---|
 | `DayPeriodTest` | Greeting boundaries |

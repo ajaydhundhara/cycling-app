@@ -25,7 +25,8 @@ Last updated: 2026-12-06 · Current milestone: **1 — Foundation (complete, awa
 - [x] History / Progress skeletons
 - [x] Profile + Settings: theme, units, goals (validated), keep screen awake, privacy, version
 - [x] DataStore preferences (pulled forward from M2)
-- [x] Unit, Robolectric UI and navigation tests
+- [x] Unit tests written and passing: 19/19 in `core:model`, `core:common`, `domain:usecase`, `core:datastore`
+- [ ] **Robolectric/ViewModel tests not yet executed** (`core:design-system`, all `feature:*`, `app`): they compile, but Maven Central kept returning HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.20`, so their runtime classpath couldn't be resolved in the build container
 - [x] Documentation set
 - [ ] On-device verification (no device/emulator available in the build environment)
 
