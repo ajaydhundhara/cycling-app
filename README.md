@@ -4,16 +4,17 @@
 
 VELO is an offline-first personal cycling fitness app for Android. It records rides with GPS and/or Bluetooth cycling sensors, keeps a local history, and turns that history into progress analytics. No account, no backend, no network required.
 
-> **Status:** Milestones 1–3 (foundation, local database, GPS tracking engine) are complete and build-verified: debug and release builds, 149 JVM/Robolectric tests passing, Lint with no errors. The tracking engine is not yet reachable from the UI: Start Ride is enabled with the foreground service and live-ride screen in Milestone 4. Nothing has been verified on a physical device yet. See [TASK_STATUS.md](TASK_STATUS.md).
+> **Status:** Milestones 1–4 are complete and build-verified: you can record a GPS ride with a live dashboard, a persistent notification with Pause/Resume/Finish, and recovery after the app is killed. Debug and release builds pass, 195 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device yet**, including recording with the screen locked or in another app. See [TASK_STATUS.md](TASK_STATUS.md).
 
 ## What works today
 
 - Five-tab app shell (Home, Ride, History, Progress, Profile) plus Settings.
 - Dark / Light / System theme, persisted; kilometres or miles; daily and weekly distance goals.
 - Home dashboard UI: greeting, date, today's metrics, daily goal progress, weekly distance chart, recent rides, Start cycling. Until rides are stored (Milestone 2) it shows empty states — sample data appears only in Compose previews and tests.
-- Ride Preparation with persisted tracking-mode choice, live GPS readiness (permission, precise location, location switch), the location permission flow (including "open settings" after a permanent denial), and wheel circumference from the local database. Start stays disabled until Milestone 4.
+- Ride Preparation with persisted tracking-mode choice, live GPS readiness (permission, precise location, location switch), the location permission flow (including "open settings" after a permanent denial), and wheel circumference from the local database. Start is enabled for GPS-only rides once GPS is ready.
 - Local persistence: Room database for rides, GPS track points, the crash-recovery pointer, sensors and bicycle settings; DataStore for preferences.
-- GPS tracking engine (not yet started from the UI): Fused Location at 1 Hz; filtering of inaccurate fixes, GPS jumps, duplicates and stale fixes; Haversine distance; Doppler or derived speed; moving-time hysteresis; monotonic time for every duration; pause/resume; batched transactional writes; recovery after process death.
+- Live ride recording: a location foreground service keeps recording with the screen off or in another app. The persistent notification shows distance and time with Pause/Resume/Finish. The live dashboard shows current/average/max speed, distance, moving and elapsed time, elevation gain, and GPS and recording status, with a summary when you finish. An active-ride bar appears on other screens. A ride interrupted by the app being killed is restored, paused, on the next launch or service restart.
+- GPS tracking engine: Fused Location at 1 Hz; filtering of inaccurate fixes, GPS jumps, duplicates and stale fixes; Haversine distance; Doppler or derived speed; moving-time hysteresis; monotonic time for every duration; pause/resume; batched transactional writes; recovery after process death.
 
 ## Tech stack
 
@@ -66,6 +67,7 @@ core/database           Room database v1 (schemas/ committed), DAOs, repositorie
 core/location           Fused Location provider, availability, monotonic clock
 core/permissions        Compose location-permission helper
 core/tracking           RideTrackingEngine state machine (no Android)
+service/ride-tracking   Location foreground service, ride notification, RideSessionController
 domain/calculation      Haversine, GPS filtering, speed, movement, elevation (no Android)
 domain/repository       Repository interfaces (no Android)
 domain/usecase          Use cases consumed by ViewModels (no Android)
@@ -73,7 +75,7 @@ feature/*               Screens + ViewModels: home, ride-setup, ride-history, pr
 docs/                   Product and technical documentation
 ```
 
-Further modules (bluetooth, export, map-contract, ride-tracking service, live-ride) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Further modules (bluetooth, export, map-contract, ride-details, sensor-management) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documentation
 

@@ -54,8 +54,10 @@ Not done, carried forward:
 - M2.7: there is no CI.
 - Notification permission moves to M4 together with the service that needs it.
 
-### M4 Live tracking
+### M4 Live tracking — ✅ complete (see notes)
 `service:ride-tracking` foreground service + notification actions · persistence batching + `tracking_state` · `recover()` · `feature:live-ride` dashboard (high contrast, keep-awake) · active-ride bar in app shell · `core:map-contract` + placeholder renderer · service/lifecycle integration tests · real-device protocol run.
+
+**M4 delivery notes.** Done: service + notification actions, recovery on launch and sticky restart, live dashboard with keep-awake, active-ride bar, Ride Setup start flow with notification permission, Robolectric integration tests. Not done: `core:map-contract` (D-023, excluded with map work), high-contrast variant (M8), **real-device protocol** (no device available; screen-lock / app-switch / OEM-kill behaviour is untested on hardware).
 
 ### M5 History & details
 History list with filters (7/30 days/custom) · `feature:ride-details` · route preview drawing from stored points (provider-independent Canvas) · Vico charts (speed, elevation, cadence, HR) · delete with confirmation · map provider decision (O-1).

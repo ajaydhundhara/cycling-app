@@ -37,13 +37,15 @@ Spacing 2/4/8/12/16/24/32/48 dp; screen horizontal padding 20 dp; large touch ta
 | Screen | M1 state |
 |---|---|
 | Home | Greeting by local time, full local date; Today metrics (distance, avg speed, moving time, rides); Daily goal progress (tap → Settings); This week bar chart; Recent rides with latest-route placeholder; Start cycling → Ride tab. Each section has an empty state; production shows empty states until ride data exists (M2) |
-| Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), real GPS status pill (Checking / Permission needed / Precise location needed / Location is off / Ready) with an explanation and one fix action (Allow location · Open app settings · Turn on location), re-checked on resume; Bluetooth pill "Not checked yet" (M7); wheel circumference from Room (read-only); Start disabled with explanation (D-017) |
+| Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), real GPS status pill (Checking / Permission needed / Precise location needed / Location is off / Ready) with an explanation and one fix action (Allow location · Open app settings · Turn on location), re-checked on resume; Bluetooth pill "Not checked yet" (M7); wheel circumference from Room (read-only); Start enabled when GPS only + Ready, otherwise disabled with the reason; asks for notification permission (Android 13+, optional) then opens the live dashboard; "Open current ride" while one is recorded |
+| Live Ride | Status pills (Recording / Stopped / Paused; GPS good / searching / weak / lost / off), "Ride restored" notice after recovery, GPS-lost and command-problem notices, current speed in `hero`, grid: distance, moving time, elapsed time, avg speed, max speed, elevation gain, map placeholder, large Pause/Resume, Finish with confirmation; summary "Ride saved" read back from Room after finishing; keep-screen-awake honoured; no bottom navigation |
+| App shell | Active-ride bar above the bottom navigation on every other screen (status, distance, elapsed, Open) |
 | History | Empty state |
 | Progress | Daily/Weekly/Monthly segmented control, empty state |
 | Profile | Privacy statement, goals summary, links: Settings (active), Bicycle/Sensors/Export (disabled, "Coming in a later update") |
 | Settings | Theme, units, daily/weekly goal dialogs with validation, keep screen awake, GPS/sensors/wheel/export (disabled), privacy text, version |
 
-### Live Ride (M4) layout plan
+### Live Ride layout (implemented M4; differences in DECISIONS D-022, D-023)
 Top: GPS + sensor status pills and elapsed time. Centre: current speed in `hero`, unit below. Grid: distance, moving time, average, max. Bottom: large Pause (→ Resume) and long-press Finish to avoid accidental stops. High-contrast variant: pure black/white background, primary accent only. Each metric is its own composable reading a narrow `State` slice so a location update recomposes only changed values.
 
 ## 5. Empty, loading, error states

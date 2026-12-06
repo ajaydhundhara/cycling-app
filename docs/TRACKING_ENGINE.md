@@ -1,6 +1,6 @@
 # Tracking Engine
 
-Status: **Engine, GPS pipeline, location provider and recovery implemented (M3). Foreground service and live-ride UI in M4.** The engine is not reachable from the UI yet: Start stays disabled until the service exists (DECISIONS D-017).
+Status: **Engine, GPS pipeline, location provider and recovery (M3). Foreground service, notification, live dashboard and launch/restart recovery (M4).** Verified on the JVM and Robolectric only; the real-device protocol (TESTING.md §7) has not been run yet.
 
 ## 1. Components
 
@@ -11,7 +11,8 @@ Status: **Engine, GPS pipeline, location provider and recovery implemented (M3).
 | `MonotonicClock` | interface: `domain:repository`; impl: `core:location` `AndroidMonotonicClock` | `SystemClock.elapsedRealtimeNanos()`, the same time base as `Location.elapsedRealtimeNanos` |
 | `GpsTrackProcessor` + `Haversine`, `SpeedCalculator`, `MovementDetector`, `MaxSpeedTracker`, `ElevationGainCalculator` | domain:calculation (pure Kotlin) | Per-fix filtering and aggregation, §3 |
 | `RideTrackingEngine` (`start(mode)`, `pause()`, `resume()`, `finish()`, `recover()`, `state: StateFlow<LiveRideState>`) | core:tracking (pure Kotlin, D-014) | State machine, 1 Hz ticker, persistence batching, recovery |
-| `RideTrackingService` | service:ride-tracking (M4) | Foreground service hosting the engine |
+| `RideSessionController` | port: `domain:repository`; impl: `service:ride-tracking` `ServiceRideSessionController` | What the UI calls (via use cases). Runs the engine command and keeps the service in the foreground while a ride exists |
+| `RideTrackingService` | service:ride-tracking | Location foreground service: keeps the process alive and recording with the screen off or in another app; persistent notification with Pause/Resume/Finish; stops itself when the engine is IDLE |
 
 ## 2. State machine
 
@@ -66,12 +67,32 @@ Batch writes go through `RideRepository.checkpoint` every 20 points or 10 s, and
 
 See [BLUETOOTH.md](BLUETOOTH.md#hybrid-rules). Speed source per sample is recorded so analytics and exports remain explainable.
 
-## 6. Foreground service requirements
+## 6. Foreground service (implemented, M4)
+
+Lifecycle (D-021):
+
+```
+Start (Ride Setup, app visible) ─▶ engine.start() ─Started─▶ startForegroundService(SHOW)
+                                                              └▶ onStartCommand: startForeground(type=location) FIRST, then observe engine
+engine state ─▶ notification (≈1 Hz, silent, ongoing)      engine IDLE ─▶ stopForeground(REMOVE) + stopSelf
+notification Pause/Resume/Finish ─▶ PendingIntent.getService ─▶ engine command (serialised, in order)
+system kills process mid-ride ─▶ START_STICKY restart, null intent ─▶ startForeground("Restoring") ─▶ engine.recover() ─▶ PAUSED or stop
+app launch ─▶ MainActivityViewModel ─▶ recover() ─▶ Recovered ─▶ service SHOW + open live dashboard
+```
+
+- The engine is an app-scoped singleton; the service hosts nothing itself but keeps the process in the foreground. Location updates are delivered by Fused Location to the engine whether or not an activity exists.
+- `startForeground` is always the first thing `onStartCommand` does (Android requires it within seconds of `startForegroundService`, and on a sticky restart). If Android refuses it (`ForegroundServiceStartNotAllowedException` or a revoked permission `SecurityException`), an active ride is **paused** (not silently recorded without protection) and the service stops; the ride stays saved and the app offers Resume/Finish.
+- Notification commands run strictly in order (a mutex), so a slow earlier command cannot overwrite a newer result (found by a flaky test, fixed in M4).
+- Problems from notification actions are shown in the notification text: "Location is unavailable…" (resume refused), "The ride could not be saved. Tap Finish to try again." (finish failed, ride kept paused).
+- Tapping the notification opens the app on the live dashboard (`EXTRA_OPEN_LIVE_RIDE`).
+
+Requirements kept:
 
 - Started only from a visible activity in response to the Start button (Android 12+ background-start restrictions; Android 14+ requires the location permission to be granted before `startForeground` with type `location`).
 - `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION` requested from Ride Preparation (implemented M3, `core:permissions`); `ACCESS_BACKGROUND_LOCATION` not requested (foreground service with while-in-use permission suffices).
 - `POST_NOTIFICATIONS` requested on Android 13+; the ride still records if denied (notification hidden from shade).
-- Partial wake lock is not used; fused location + foreground service keeps delivery. Battery saver / OEM killers are tested on real devices (TESTING.md).
+- Manifest (merged from `service:ride-tracking`): `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`, the service with `foregroundServiceType="location"`, `exported="false"`.
+- Partial wake lock is not used; fused location + foreground service keeps delivery. Battery saver / OEM killers must be tested on real devices (TESTING.md §7): **not yet done**.
 
 ## 7. Recovery (implemented)
 
@@ -81,4 +102,4 @@ See [BLUETOOTH.md](BLUETOOTH.md#hybrid-rules). Speed source per sample is record
 - Points received after the last checkpoint (at most one batch window) are lost. The next resume starts a new segment.
 - A pointer to a ride that no longer exists is cleared (`Discarded`).
 
-Calling `recover()` on app start and on service restart (`START_STICKY`) is wired in M4.
+Wired in M4: on app launch (`MainActivityViewModel`, opens the dashboard when a ride was recovered) and on a sticky service restart (null intent). `recover()` is mutex-guarded and returns `InvalidState` when a ride is already loaded, so both paths may run safely.

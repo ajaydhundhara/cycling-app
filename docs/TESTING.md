@@ -10,7 +10,8 @@
 | Compose UI, Hilt navigation | Robolectric 4.18 + Compose UI test + Hilt testing | `src/test` (JVM-hosted) |
 | Room DAOs, transactions, schema | Robolectric + in-memory Room + `MigrationTestHelper` (D-019) | `core:database` `src/test` |
 | Tracking engine | JUnit + virtual time (`TestScope`), fake location/repository, monotonic clock = `testScheduler.currentTime` | `core:tracking` |
-| Foreground service | AndroidX Test on device/emulator | `src/androidTest` (M4) |
+| Foreground service, notification, recovery | Robolectric + Hilt with the real service, engine, Room and DataStore; only GPS and the monotonic clock replaced (`@UninstallModules(LocationModule)`) | `app` `src/test` |
+| Foreground-service behaviour on Android (screen lock, Doze, OEM killers) | Physical devices | §7 protocol, not yet run |
 | Real-world tracking | Manual protocol below | Physical devices |
 
 Compose tests use the `junit4.v2` rule (StandardTestDispatcher): wait for asynchronous work (`waitUntil`) instead of relying on eager execution. ViewModel tests keep a collector on `WhileSubscribed` flows via `backgroundScope`, as the UI does.
@@ -71,12 +72,29 @@ GPS fixes in tests are synthetic sequences built in test code (`Fixes.kt`, engin
 | `RideSetupScreenTest` (Robolectric, 5) | status text and the right action button per state, Start disabled, wheel value |
 | `DependencyGraphTest` (Robolectric + Hilt) | production graph provides engine (singleton), Fused provider, Room repositories, monotonic clock |
 
-## 5. Planned (per spec §14)
+## 5. Milestone 4 coverage
+
+**Execution status (2026-12-06):** all **195** tests pass (`./gradlew test`), 0 failures, 0 skipped. The app suite was run 3 more times from scratch (no build cache) to check for flakiness: 24/24 each time.
+
+| Test | Covers |
+|---|---|
+| `RideNotificationTest` (Robolectric, 6) | notification wording per state, units, GPS warnings only while recording, ongoing flag, channel, Pause/Resume/Finish service intents |
+| `RideTrackingServiceTest` (Robolectric + Hilt, 9) | start → foreground service with notification; recording continues with no activity; notification Pause/Resume/Finish (location stops while paused, ride COMPLETED, pointer cleared, service stops and removes foreground); resume refused without location is explained; **permission denied / approximate only → no ride, no service**; **sticky restart after process death recovers PAUSED** with stored totals, elapsed incl. gap, no GPS until resume; restart with nothing to recover stops; recover from app restarts the service |
+| `LiveRideFlowTest` (Robolectric + Hilt, real UI, 5) | Ride Setup → Start → dashboard + service; active-ride bar leads back; **activity recreation keeps the dashboard and the ride**; pause/resume/finish → summary from Room → Home; denied location keeps Start disabled |
+| `MainActivityViewModelTest` (4) | **recovery runs on launch** and opens the dashboard when a ride was recovered; notification tap request; units |
+| `LiveRideViewModelTest` (7) | idle/riding/finished states, units and keep-awake, commands, location problem on resume, summary after finish (also when finished from the notification), failed finish message |
+| `LiveRideScreenTest` (Robolectric, 6) | metrics and status text, pause, finish confirmation, recovered notice, GPS-lost and save-failed notices, imperial units, no-ride state |
+| `RideSetupViewModelTest` (12), `RideSetupScreenTest` (8) | start enablement per mode/readiness, start → open dashboard once, permission denied at start, refusal without permission, ride in progress, failing start |
+| `NotificationPermissionTest` | asked only on Android 13+ when not granted |
+
+Not covered by automated tests: Android refusing `startForeground` (Robolectric does not enforce foreground-service start rules); the notification-permission dialog itself (pre-granted in tests); real background delivery of Fused Location with the screen off.
+
+## 6. Planned (per spec §14)
 
 Unit: CSC/HR decoding, wheel/cadence maths, counter rollover, daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
 Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recovery, service-restart session restoration.
 
-## 6. Real-device protocol (from M4)
+## 7. Real-device protocol (from M4, not yet run)
 
 For each: start a ride, perform the condition for ≥ 5 min, finish, compare distance/time against a reference device, inspect the route and logs.
 

@@ -1,17 +1,31 @@
 # Task Status
 
-Last updated: 2026-12-06 · Current milestones: **2 — Database and 3 — GPS Engine (complete, build-verified, awaiting review)**
+Last updated: 2026-12-06 · Current milestone: **4 — Live Tracking (complete, build-verified, awaiting review)**
 
 | Milestone | Status |
 |---|---|
 | 1. Foundation | ✅ Complete |
-| 2. Database | ✅ Complete — awaiting review (Home/Settings wiring carried forward, see below) |
-| 3. GPS Engine | ✅ Complete — awaiting review (engine not yet started from the UI, D-017) |
-| 4. Live Tracking | ⏳ Not started |
+| 2. Database | ✅ Complete (Home/Settings wiring carried forward, see below) |
+| 3. GPS Engine | ✅ Complete |
+| 4. Live Tracking | ✅ Complete — awaiting review (not verified on a device) |
 | 5. Ride History & Details | ⏳ Not started |
 | 6. Analytics | ⏳ Not started |
 | 7. Bluetooth | ⏳ Not started |
 | 8. Export & Release | ⏳ Not started |
+
+## Milestone 4 checklist
+
+- [x] `RideTrackingService`: location foreground service, `startForeground` first in every start, stops itself when no ride is in progress
+- [x] Start, pause, resume, finish from the app (`RideSessionController` + use cases) and from the notification
+- [x] Persistent, silent ride notification with distance, elapsed time, GPS warnings and problems; Pause/Resume and Finish actions; tap opens the dashboard
+- [x] Active session recovery: on app launch (opens the dashboard) and on a `START_STICKY` restart after process death
+- [x] `LiveRideViewModel` and the live dashboard; ride summary after finishing; keep-screen-awake preference honoured
+- [x] GPS (off / searching / good / weak / lost) and tracking (recording / stopped / paused / restored) indicators
+- [x] Active-ride bar in the app shell
+- [x] Tests: permission denial, service lifecycle, notification actions, process recreation (activity recreate, sticky restart, launch recovery), session recovery; **195 passing, 0 failing, 0 skipped**; app suite stable over 3 extra clean runs
+- [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors)
+- [ ] **On-device verification of screen-locked and app-switched recording**: no device or emulator available. The design follows the platform rules (location foreground service, while-in-use permission granted before start, started from a visible activity), but real delivery under Doze, battery saver and OEM killers has not been observed.
+- [ ] BLE and map provider: out of scope (M7, O-1)
 
 ## Milestones 2–3 checklist
 
@@ -53,7 +67,10 @@ Last updated: 2026-12-06 · Current milestones: **2 — Database and 3 — GPS E
 
 ## Known gaps / carried forward
 
-- **Start Ride disabled until M4** (D-017): the engine is in the DI graph but no UI or service calls it; `recover()` on app start is wired in M4.
+- Not covered by automated tests: Android refusing `startForeground` (Robolectric does not enforce it); the notification permission dialog itself.
+- No map and no `core:map-contract` yet (D-023); no high-contrast dashboard variant (M8).
+- Elevation is shown in metres for imperial users until M6.
+- Finishing shows a summary but there is no Ride Details screen yet (M5); History still shows an empty state.
 - Home still shows empty states: it is not yet backed by Room (today/weekly need M6 analytics; recent rides come with M5 History).
 - The bicycle settings editor in Settings is not built; wheel circumference is shown read-only in Ride Preparation.
 - No GMS-less location fallback (open decision O-2).

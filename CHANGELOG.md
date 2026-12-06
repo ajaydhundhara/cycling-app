@@ -4,6 +4,18 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestone 4 (live ride tracking)
+- `service:ride-tracking`: `RideTrackingService`, a location foreground service that keeps recording with the screen locked or in another app. Persistent silent notification (distance, elapsed time, GPS warnings, problems) with Pause / Resume / Finish actions, and a tap that opens the live dashboard. `START_STICKY` restart recovers the ride. If Android refuses the foreground start, an active ride is paused.
+- `RideSessionController` port and use cases: start, pause, resume, finish, recover, observe the live ride, observe a ride.
+- `feature:live-ride`: `LiveRideViewModel` and the live dashboard (recording/paused/stopped and GPS status, current speed, distance, moving/elapsed time, average/max speed, elevation gain, restored-ride and problem notices, finish confirmation, keep-screen-awake), plus a summary of the saved ride.
+- Ride Preparation starts GPS rides: it asks for notification permission (Android 13+, optional), then opens the dashboard; "Open current ride" while one is recording.
+- App: active-ride bar, recovery on launch (opens the dashboard), notification deep link.
+- Manifest: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `POST_NOTIFICATIONS`.
+- Tests: 46 new (195 total), covering service lifecycle, notification actions, permission denial, process-death recovery, activity recreation and the end-to-end UI flow.
+
+### Changed
+- `StartResult`, `TransitionResult`, `FinishResult` and `RecoveryResult` moved from `core:tracking` to `core:model` (DECISIONS D-020).
+
 ### Added: Milestones 2 and 3 (local persistence and GPS tracking engine)
 - `core:database`: Room schema v1 (`ride_session`, `ride_track_point`, `tracking_state`, `sensor_device`, `ride_sensor_sample`, `bicycle_settings`) with indexes, cascades and the exported schema. Transactional `startRide` / `checkpoint` / `finishRide` / `markInterrupted`. Room repositories for rides, bicycle settings and sensors.
 - `domain:calculation`: Haversine, `GpsTrackProcessor` (validity, staleness, duplicates, accuracy, jump detection with re-anchor, signal-gap segments), speed (Doppler/derived), movement hysteresis, median max speed, elevation gain.

@@ -17,12 +17,12 @@ Single-activity Compose app, MVVM + Clean Architecture, Gradle multi-module, Hil
         ▲
  Tracking engine           core:tracking (pure Kotlin) — state machine, GPS pipeline via domain:calculation
         ▲ hosted by
- Tracking service          service:ride-tracking (M4) — owns active ride lifecycle
+ Tracking service          service:ride-tracking — foreground service + RideSessionController (what use cases call)
 ```
 
 ## 2. Modules
 
-### Present (Milestones 1–3)
+### Present (Milestones 1–4)
 
 | Module | Type | Purpose | Depends on |
 |---|---|---|---|
@@ -34,19 +34,21 @@ Single-activity Compose app, MVVM + Clean Architecture, Gradle multi-module, Hil
 | `core:database` | Android | Room `VeloDatabase` v1, DAOs, Room repositories + Hilt modules | common, domain:repository |
 | `core:location` | Android | `FusedLocationProvider`, `AndroidLocationAvailability`, `AndroidMonotonicClock` + Hilt bindings | common, domain:repository, play-services-location |
 | `core:permissions` | Android/Compose | Location permission request + classification, settings intents (UI helper, no DI) | — |
+| `service:ride-tracking` | Android | `RideTrackingService` (location foreground service, notification + actions), `ServiceRideSessionController` + Hilt binding | common, core:tracking, domain:repository |
 | `core:tracking` | JVM | `RideTrackingEngine` state machine, batching, recovery | model, domain:repository, domain:calculation, common |
 | `domain:calculation` | JVM | Haversine, GPS filtering (`GpsTrackProcessor`), speed, movement, max speed, elevation | model |
-| `domain:repository` | JVM | Repository interfaces, `LocationProvider`, `MonotonicClock` | model |
+| `domain:repository` | JVM | Repository interfaces, `LocationProvider`, `MonotonicClock`, `RideSessionController` | model |
 | `domain:usecase` | JVM | Use cases | domain:repository, common |
 | `feature:home` | Android/Compose | Home dashboard | design-system, usecase |
 | `feature:ride-setup` | Android/Compose | Ride preparation (GPS readiness, permission flow, wheel circumference) | 〃 + core:permissions |
+| `feature:live-ride` | Android/Compose | Live dashboard, finish confirmation, ride summary | 〃 |
 | `feature:ride-history` | Android/Compose | History list | 〃 |
 | `feature:progress` | Android/Compose | Analytics | 〃 |
 | `feature:settings` | Android/Compose | Profile + Settings | 〃 |
 
 ### Planned
 
-See DECISIONS.md D-003 for the milestone in which each is introduced: `core:bluetooth`, `core:export`, `core:map-contract`, `domain:analytics`, `service:ride-tracking`, `feature:live-ride`, `feature:ride-details`, `feature:sensor-management`, `feature:export`.
+See DECISIONS.md D-003 for the milestone in which each is introduced: `core:bluetooth`, `core:export`, `core:map-contract`, `domain:analytics`, `feature:ride-details`, `feature:sensor-management`, `feature:export`.
 
 `domain:calculation` and `core:tracking` are pure Kotlin, so the whole GPS pipeline and ride lifecycle are unit-tested on the JVM with fakes and virtual time (D-014). CSC decoding maths joins `domain:calculation` in M7.
 

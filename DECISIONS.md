@@ -83,7 +83,7 @@ The plan listed a separate `TrackingStateRepository`. The recovery pointer is in
 
 After a crash the ride resumes in PAUSED. Elapsed = stored elapsed + the wall-clock gap since the last checkpoint, because the ride was in progress. Moving time and distance are not extrapolated (no invented data). The next fix starts a new segment.
 
-## D-017 Start Ride stays disabled until Milestone 4 — Accepted (M3), deviation from plan
+## D-017 Start Ride stays disabled until Milestone 4 — Superseded in M4 (Start enabled for GPS only)
 
 The plan (M3 step 5) said Ride Preparation enables Start for GPS mode. Without the foreground service and the live-ride screen there is no way to see, pause or finish a ride, and recording would stop as soon as the app is backgrounded. Start therefore stays disabled, while Ride Preparation shows real GPS readiness and the permission flow. The engine is wired into the Hilt graph (verified by `DependencyGraphTest`) but not called from the UI.
 
@@ -94,6 +94,22 @@ The plan (M3 step 5) said Ride Preparation enables Start for GPS mode. Without t
 ## D-019 Room database tests run under Robolectric — Accepted (M2)
 
 DAO, repository, transaction, cascade, index and schema-validation tests (`MigrationTestHelper` against the committed v1 JSON) run as JVM tests with Robolectric's SQLite, so they run in the device-less build. The same tests can move to `androidTest` if device SQLite behaviour differs. That has not been verified on a device yet.
+
+## D-020 `RideSessionController` port; command results live in `core:model` — Accepted (M4)
+
+Features call use cases, which call a `RideSessionController` interface in `domain:repository`. Its Android implementation (`service:ride-tracking`) runs the engine command and starts the foreground service. The result types (`StartResult`, `TransitionResult`, `FinishResult`, `RecoveryResult`) moved from `core:tracking` to `core:model` so the port can use them without a module cycle. This is a package move only: the types and behaviour are unchanged.
+
+## D-021 Engine stays an app singleton; the service is the foreground holder — Accepted (M4)
+
+The service does not own the engine. It keeps the process in the foreground, mirrors the engine into the notification and stops itself when the engine is IDLE. This keeps the engine testable on the JVM (D-014) and lets the UI and the notification drive the same instance. If Android refuses the foreground start, an active ride is paused instead of recording without protection.
+
+## D-022 Finish needs a confirmation in the app, not in the notification — Accepted (M4), deviation from the layout plan
+
+The UI/UX plan proposed long-press Finish. A confirmation dialog is used instead: it is discoverable, works with TalkBack, and a mistaken tap costs nothing. Finish in the notification is one tap because the ride is saved, not lost, and notification actions cannot show a dialog.
+
+## D-023 Live dashboard scope in M4 — Accepted (M4)
+
+There is no map (no provider yet, O-1). `core:map-contract` is **not** created in M4, because the request excluded map work and there is no renderer to put behind it; it arrives with the provider decision. There is no high-contrast variant yet (planned in M8 polish). Elevation is shown in metres for both unit systems until the analytics formatters (M6). The whole live state is collected once per second; there is no per-metric state slicing yet, which can be revisited if profiling shows recomposition cost.
 
 ---
 
