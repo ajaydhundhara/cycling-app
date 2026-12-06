@@ -12,11 +12,15 @@ data object HomeDestination
 
 fun NavController.navigateToHome(navOptions: NavOptions? = null) = navigate(HomeDestination, navOptions)
 
+/**
+ * @param onOpenRide called with a ride id; wired to Ride Details in Milestone 5.
+ */
 fun NavGraphBuilder.homeScreen(
     onStartRide: () -> Unit,
     onEditGoals: () -> Unit,
+    onOpenRide: (String) -> Unit,
 ) {
     composable<HomeDestination> {
-        HomeRoute(onStartRide = onStartRide, onEditGoals = onEditGoals)
+        HomeRoute(onStartRide = onStartRide, onEditGoals = onEditGoals, onOpenRide = onOpenRide)
     }
 }

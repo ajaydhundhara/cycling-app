@@ -1,13 +1,37 @@
 package com.velo.feature.home
 
 import com.velo.core.model.DayPeriod
+import com.velo.core.model.TrackingMode
 import com.velo.core.model.UnitSystem
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 
+/** Totals for today, in SI units. Only present when at least one ride exists today. */
+data class TodayStats(
+    val distanceMeters: Double,
+    val movingDurationMillis: Long,
+    val averageSpeedMps: Double,
+    val rideCount: Int,
+)
+
+data class DayDistance(val day: DayOfWeek, val distanceMeters: Double, val isToday: Boolean)
+
+data class RecentRide(
+    val id: String,
+    val startedAt: Instant,
+    val distanceMeters: Double,
+    val movingDurationMillis: Long,
+    val averageSpeedMps: Double,
+    val trackingMode: TrackingMode,
+)
+
 /**
- * Home dashboard state. Ride-derived values (today's distance, weekly chart,
- * recent rides) are added once ride persistence exists (Milestone 2/5); until
- * then the dashboard shows empty states rather than placeholder numbers.
+ * Home dashboard state.
+ *
+ * Ride-derived fields ([today], [weeklyDistance], [recentRides]) are filled from Room
+ * starting in Milestone 2. Until then they stay empty and the screen renders empty
+ * states; sample values are used only in previews and tests.
  */
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -17,5 +41,14 @@ sealed interface HomeUiState {
         val date: LocalDate,
         val unitSystem: UnitSystem,
         val dailyGoalMeters: Double,
-    ) : HomeUiState
+        val today: TodayStats? = null,
+        val weeklyDistance: List<DayDistance> = emptyList(),
+        val recentRides: List<RecentRide> = emptyList(),
+    ) : HomeUiState {
+        /** Raw ratio; may exceed 1 when the goal is surpassed. */
+        val dailyGoalProgress: Float
+            get() = if (dailyGoalMeters <= 0) 0f else ((today?.distanceMeters ?: 0.0) / dailyGoalMeters).toFloat()
+
+        val hasWeeklyData: Boolean get() = weeklyDistance.any { it.distanceMeters > 0 }
+    }
 }

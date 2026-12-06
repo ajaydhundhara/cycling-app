@@ -38,8 +38,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ThemePreference.isDark(): Boolean = when (this) {
-    ThemePreference.SYSTEM -> isSystemInDarkTheme()
+private fun ThemePreference.isDark(): Boolean = resolveDarkTheme(this, systemInDarkTheme = isSystemInDarkTheme())
+
+/** Resolves the user's theme choice against the current system setting. */
+internal fun resolveDarkTheme(preference: ThemePreference, systemInDarkTheme: Boolean): Boolean = when (preference) {
+    ThemePreference.SYSTEM -> systemInDarkTheme
     ThemePreference.LIGHT -> false
     ThemePreference.DARK -> true
 }

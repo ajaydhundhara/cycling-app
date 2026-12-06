@@ -1,6 +1,6 @@
 # Task Status
 
-Last updated: 2026-12-06 · Current milestone: **1 — Foundation (complete, awaiting review)**
+Last updated: 2026-12-06 · Current milestone: **1 — Foundation (complete, verified, awaiting review)**
 
 | Milestone | Status |
 |---|---|
@@ -20,13 +20,13 @@ Last updated: 2026-12-06 · Current milestone: **1 — Foundation (complete, awa
 - [x] Module structure (see DECISIONS.md D-003)
 - [x] Design system: colours, typography, spacing, shapes, elevation, components
 - [x] Navigation: 5 top-level tabs + Settings, type-safe routes, per-tab state restore
-- [x] Home dashboard skeleton with honest empty states (no fabricated metrics)
+- [x] Home dashboard UI: greeting, date, today metrics, daily goal progress, weekly bar chart, recent rides, latest-route placeholder, Start cycling — empty states in production, sample data only in previews/tests
 - [x] Ride Preparation skeleton (tracking-mode selection persisted; start disabled)
 - [x] History / Progress skeletons
 - [x] Profile + Settings: theme, units, goals (validated), keep screen awake, privacy, version
 - [x] DataStore preferences (pulled forward from M2)
-- [x] Unit tests written and passing: 19/19 in `core:model`, `core:common`, `domain:usecase`, `core:datastore`
-- [ ] **Robolectric/ViewModel tests not yet executed** (`core:design-system`, all `feature:*`, `app`): they compile, but Maven Central kept returning HTTP 429 for `org.robolectric:nativeruntime-dist-compat:1.0.20`, so their runtime classpath couldn't be resolved in the build container
+- [x] Tests: **49 passing, 0 failing** across all 11 modules (JVM unit, ViewModel, Robolectric Compose UI, Hilt navigation)
+- [x] Build verification: `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors)
 - [x] Documentation set
 - [ ] On-device verification (no device/emulator available in the build environment)
 
@@ -36,4 +36,7 @@ Last updated: 2026-12-06 · Current milestone: **1 — Foundation (complete, awa
 - Settings rows for GPS, sensors, wheel circumference, export are visible but disabled ("Coming in a later update").
 - Settings screen doesn't highlight the Profile tab in the bottom bar.
 - No release signing configuration (M8).
-- Lint not yet enforced in the build (to be added to CI in M2).
+- Lint runs clean of errors; 6 accepted warnings in `app` (Kotlin 2.5 available — D-001; targetSdk 36 — D-002; `mipmap-anydpi-v26` kept because AAPT does not resolve the adaptive icon without it; `enableOnBackInvokedCallback` ignored below API 33).
+- Home "select a metric opens details" is wired only for the goal card (→ Settings); metric drill-downs need Progress analytics (M6). Ride selection routes to History until Ride Details exists (M5).
+- Recent-ride route preview shows the map placeholder (map provider decision O-1).
+- No CI pipeline configured yet.

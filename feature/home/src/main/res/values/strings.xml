@@ -15,4 +15,14 @@
     <string name="home_recent_rides">Recent rides</string>
     <string name="home_recent_empty">Completed rides will be listed here.</string>
     <string name="home_start_cycling">Start cycling</string>
+    <string name="home_metric_distance">Distance</string>
+    <string name="home_metric_avg_speed">Avg speed</string>
+    <string name="home_metric_moving_time">Moving time</string>
+    <string name="home_metric_rides">Rides</string>
+    <string name="home_goal_detail">%1$s of %2$s %3$s</string>
+    <string name="home_weekly_chart_description">Distance per day this week</string>
+    <string name="home_ride_tracking_gps">GPS</string>
+    <string name="home_ride_tracking_sensors">Sensors</string>
+    <string name="home_ride_tracking_hybrid">GPS + sensors</string>
+    <string name="home_route_preview_unavailable">Route preview needs a map provider</string>
 </resources>

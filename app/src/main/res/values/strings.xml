@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VELO</string>
-    <string name="app_tagline">Ride More. Go Further.</string>
     <string name="nav_home">Home</string>
     <string name="nav_ride">Ride</string>
     <string name="nav_history">History</string>

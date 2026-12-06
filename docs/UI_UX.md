@@ -30,13 +30,13 @@ Spacing 2/4/8/12/16/24/32/48 dp; screen horizontal padding 20 dp; large touch ta
 
 ## 3. Components
 
-`VeloCard`, `MetricValue`, `MetricTile`, `GoalProgress`, `StatusPill`, `EmptyState`, `SectionHeader`, `VeloPrimaryButton`, `MapPlaceholder`, `SettingsRow`, `SettingsSwitchRow`. Status is conveyed with text + colour, never colour alone. Metric tiles merge semantics into one spoken phrase ("Distance: 12.40 km").
+`VeloCard`, `MetricValue`, `MetricTile`, `SimpleBarChart`, `GoalProgress`, `StatusPill`, `EmptyState`, `SectionHeader`, `VeloPrimaryButton`, `MapPlaceholder`, `SettingsRow`, `SettingsSwitchRow`. Status is conveyed with text + colour, never colour alone. Metric tiles merge semantics into one spoken phrase ("Distance: 12.40 km").
 
 ## 4. Screens
 
 | Screen | M1 state |
 |---|---|
-| Home | Greeting by local time, full local date, Today (empty state), Daily goal (tap → Settings), This week (empty), Recent rides (empty), Start cycling → Ride tab |
+| Home | Greeting by local time, full local date; Today metrics (distance, avg speed, moving time, rides); Daily goal progress (tap → Settings); This week bar chart; Recent rides with latest-route placeholder; Start cycling → Ride tab. Each section has an empty state; production shows empty states until ride data exists (M2) |
 | Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), status pills ("Not checked yet"), wheel circumference (not configured), Start disabled with explanation |
 | History | Empty state |
 | Progress | Daily/Weekly/Monthly segmented control, empty state |

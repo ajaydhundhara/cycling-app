@@ -27,6 +27,8 @@ fun VeloNavHost(
         homeScreen(
             onStartRide = { onNavigateToTopLevel(TopLevelDestination.RIDE) },
             onEditGoals = { navController.navigateToSettings() },
+            // Ride Details arrives in Milestone 5; rides cannot exist before then.
+            onOpenRide = { onNavigateToTopLevel(TopLevelDestination.HISTORY) },
         )
         rideSetupScreen()
         rideHistoryScreen()

@@ -11,6 +11,8 @@
 | Room, migrations, service | AndroidX Test on device/emulator | `src/androidTest` (M2+) |
 | Real-world tracking | Manual protocol below | Physical devices |
 
+Compose tests use the `junit4.v2` rule (StandardTestDispatcher): wait for asynchronous work (`waitUntil`) instead of relying on eager execution. ViewModel tests keep a collector on `WhileSubscribed` flows via `backgroundScope`, as the UI does.
+
 Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)` (`MainDispatcherRule`), `testFixtures(projects.domain.repository)` (`FakeUserPreferencesRepository`).
 
 ## 2. Commands
@@ -23,7 +25,7 @@ Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)`
 
 ## 3. Milestone 1 coverage
 
-**Execution status (2026-12-06):** the first five tests below ran and pass (19 tests). The rest compile but have **not been run yet**: every module that uses Robolectric needs `org.robolectric:nativeruntime-dist-compat:1.0.20`, and Maven Central kept answering HTTP 429 for that file in the build container. Run `./gradlew test` on a normal network to execute them.
+**Execution status (2026-12-06):** all 49 tests pass (`./gradlew test`). The instrumented `AppLaunchTest` compiles but has not run on a device.
 
 | Test | Covers |
 |---|---|
@@ -33,6 +35,11 @@ Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)`
 | `SetDistanceGoalUseCaseTest` | goal parsing (comma decimals), unit conversion, bounds, no persist on invalid |
 | `DataStoreUserPreferencesRepositoryTest` | defaults, round-trip, unknown enum fallback, invalid goal rejection |
 | `ComponentsTest` (Robolectric) | MetricTile semantics, GoalProgress >100%, switch row toggling |
+| `ThemeTest` (Robolectric) | dark and light palettes match spec §5.1 |
+| `ThemeResolutionTest` | System / Light / Dark resolution |
+| `HomeUiStateTest` | goal progress ratio (incl. >100%, zero goal), weekly-data detection |
+| `HomeScreenTest` (Robolectric) | new-user empty states with no metrics; populated metrics, goal %, chart; ride click id; Start/Edit actions |
+| `ProgressScreenTest`, `RideHistoryScreenTest` (Robolectric) | period selector, empty states |
 | `HomeViewModelTest` | local date/time across zones and midnight, preference propagation |
 | `RideSetupViewModelTest` | tracking mode persisted, start disabled |
 | `SettingsViewModelTest` | theme/units/keep-awake, goal editor open/validate/save |

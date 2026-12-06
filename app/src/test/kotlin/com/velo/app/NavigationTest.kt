@@ -2,7 +2,7 @@ package com.velo.app
 
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -34,14 +34,24 @@ class NavigationTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Before
-    fun setUp() = hiltRule.inject()
+    fun setUp() {
+        hiltRule.inject()
+        // Content is set only after preferences load from DataStore (no theme flash); wait for it.
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasText("Home") and androidx.compose.ui.test.isSelectable()).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
 
     private fun tab(label: String) = compose.onNode(hasText(label) and androidx.compose.ui.test.isSelectable())
+
+    private fun isSelected(text: String): Boolean =
+        compose.onAllNodes(hasText(text) and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty()
 
     @Test
     fun startsOnHomeWithEmptyState() {
         tab("Home").assertIsSelected()
         compose.onNodeWithText("No rides yet").assertExists()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Daily goal"))
         compose.onNodeWithText("Daily goal").assertExists()
     }
 
@@ -77,9 +87,12 @@ class NavigationTest {
         tab("Profile").performClick()
         compose.onNodeWithText("Theme, units, goals and ride options").performClick()
         compose.onNodeWithText("Appearance".uppercase()).assertExists()
+        // Preference writes go through DataStore asynchronously; wait for the UI to reflect them.
         compose.onNodeWithText("Dark").performClick()
-        compose.onNodeWithText("Dark").assertIsSelected()
+        compose.waitUntil(5_000) { isSelected("Dark") }
         compose.onNodeWithText("Miles").performClick()
+        compose.waitUntil(5_000) { isSelected("Miles") }
+        compose.onNodeWithText("Dark").assertIsSelected()
         compose.onNodeWithText("Miles").assertIsSelected()
     }
 }

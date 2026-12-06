@@ -4,7 +4,14 @@
 
 VELO is an offline-first personal cycling fitness app for Android. It records rides with GPS and/or Bluetooth cycling sensors, keeps a local history, and turns that history into progress analytics. No account, no backend, no network required.
 
-> **Status:** Milestone 1 (Foundation) complete — see [TASK_STATUS.md](TASK_STATUS.md). Ride recording is not yet implemented.
+> **Status:** Milestone 1 (Foundation) complete and verified: debug + release builds, 49 JVM/Robolectric tests passing, Lint with no errors. Ride recording is not yet implemented — see [TASK_STATUS.md](TASK_STATUS.md).
+
+## What works today
+
+- Five-tab app shell (Home, Ride, History, Progress, Profile) plus Settings.
+- Dark / Light / System theme, persisted; kilometres or miles; daily and weekly distance goals.
+- Home dashboard UI: greeting, date, today's metrics, daily goal progress, weekly distance chart, recent rides, Start cycling. Until rides are stored (Milestone 2) it shows empty states — sample data appears only in Compose previews and tests.
+- Ride Preparation with persisted tracking-mode choice (start is disabled until GPS tracking exists).
 
 ## Tech stack
 
@@ -29,6 +36,12 @@ Requirements: JDK 17+ (21 tested) and an Android SDK with platform `android-37.1
 
 ```bash
 ./gradlew test
+```
+
+Release build (R8-minified, unsigned until Milestone 8) and lint:
+
+```bash
+./gradlew assembleRelease lintDebug
 ```
 
 Instrumented tests (needs a device or emulator):

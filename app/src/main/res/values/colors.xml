@@ -2,7 +2,6 @@
 <resources>
     <!-- Window/splash colours only. Compose UI colours live in :core:design-system. -->
     <color name="velo_background">#F5F8F5</color>
-    <color name="velo_primary">#218653</color>
     <color name="velo_icon_background">#101A16</color>
     <color name="velo_icon_foreground">#A5E9B3</color>
 </resources>
