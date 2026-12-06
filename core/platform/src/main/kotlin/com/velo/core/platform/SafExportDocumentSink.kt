@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.core.net.toUri
 import com.velo.core.common.Dispatcher
 import com.velo.core.common.VeloDispatcher
 import com.velo.domain.repository.ExportDocumentSink
@@ -31,7 +32,7 @@ class SafExportDocumentSink @Inject constructor(
 
     override suspend fun write(destination: String, block: suspend (java.io.Writer) -> Unit) = withContext(io) {
         val resolver = context.contentResolver
-        val uri = Uri.parse(destination)
+        val uri = destination.toUri()
         val stream = open(resolver, uri)
         try {
             BufferedWriter(OutputStreamWriter(stream, Charsets.UTF_8), BUFFER_CHARS).use { writer ->

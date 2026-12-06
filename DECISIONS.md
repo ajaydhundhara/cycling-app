@@ -117,7 +117,7 @@ There is no map (no provider yet, O-1). `core:map-contract` is **not** created i
 
 ## D-025 Milestones 5 and 6 skipped; M7 implemented before them — Accepted (user request)
 
-The user asked for M7 directly after M4. History & details (M5) and Analytics (M6) are **not started**. Nothing in M7 depends on them. Sensor samples are stored, but no screen reads them back yet; that belongs to ride details (M5).
+The user asked for M7 directly after M4. History & details (M5) and Analytics (M6) were **not started** at that point. M6 was delivered afterwards together with M8's export scope (D-031–D-036); M5 is still not started. Nothing in M7 depends on them. Sensor samples are stored, but no screen reads them back yet; that belongs to ride details (M5).
 
 ## D-026 Sensor capabilities are read or observed, never guessed — Accepted (M7)
 
@@ -139,6 +139,55 @@ GPS only → `location`; sensors only → `connectedDevice`; hybrid → `locatio
 
 M7 asked for CSC only, so the Heart Rate profile is not implemented. The decoder fixtures were requested as *recorded*, but there was no hardware. They are generated from the specification byte layout, labelled `origin: SYNTHETIC` in every file, and the generator is committed. `CscCaptureLog` (log tag `VeloCsc`, off unless enabled with `setprop`) writes notifications in fixture format so real recordings can replace or join them (BLUETOOTH.md §9). No hardware compatibility is claimed.
 
+## D-031 Analytics: counted rides and day attribution — Accepted (M6)
+
+Analytics, goals, records, Home and export count **completed and interrupted** rides. Interrupted rides hold validated data up to their last checkpoint, and dropping them would under-report real riding. Rides still being recorded are excluded. A ride belongs to the local date on which it **started**, in the device's **current** time zone; a ride crossing midnight is not split. Splitting would need per-point distance, which sensor-only rides do not have. Rides are stored in UTC and regrouped whenever the zone changes, so one ride is never counted in two zones. The calendar comes from `CalendarSource` (time-zone/date/locale broadcasts plus a minute timer) rather than the injected `Clock`, whose zone is fixed when it is created.
+
+## D-032 Analytics presentation rules — Accepted (M6), resolves O-6
+
+- Weeks start on the locale's first day of the week.
+- The Progress screen shows the last 7 days, 8 weeks or 12 months.
+- There is **no monthly goal**, because preferences only define daily and weekly goals and adding one was not requested. The monthly view says so instead of deriving one.
+- Average speed is always total distance ÷ total moving time.
+- A period without moving time has no average speed: a gap in the chart and "–" in tiles, never 0.
+- Fastest-average record eligibility: at least 5 km and 10 minutes moving.
+- Streaks do not break on an unfinished current period.
+
+## D-033 Charts are dependency-free Canvas components — Accepted (M6), resolves O-4
+
+`SimpleBarChart` (now with a dashed goal line and a scale label) and the new `SimpleLineChart` (gaps for missing values) cover the distance and speed charts. Vico is **not** adopted. Two simple chart types do not justify a dependency, and owning them keeps full control of accessibility: each chart is one node whose description reads every value. Revisit if ride details (M5) need zoomable or multi-series charts.
+
+## D-034 Export architecture — Accepted (M8)
+
+- **Writers**: `core:export` is a pure JVM module (GPX/CSV), so the formats are tested on the JVM against the official GPX XSD and a strict RFC 4180 parser.
+- **Android side**: `core:platform` (new) holds `SafExportDocumentSink` and `AndroidCalendarSource`.
+- **Planning**: `domain:usecase` plans scopes with local calendar boundaries and streams rides into the sink.
+- **One file per export** via `ACTION_CREATE_DOCUMENT`. The earlier design's `OpenDocumentTree` bulk export is not implemented; "summary + track points" is two exports.
+- **Several rides in GPX** are several `<trk>` elements. Rides without GPS points are skipped and the user is told how many.
+- **Failure**: a failed or cancelled export deletes the partial document.
+
+## D-035 Export format details differ from the original design — Accepted (M8)
+
+- **Summary CSV** gains `status`, `start_time_local` (wall time with offset) and `gps_point_count`.
+- **Track CSV** gains `segment`.
+- **Timestamps** carry milliseconds.
+- **Average speed** in the summary is recomputed as distance ÷ moving time, and left empty without moving time.
+- **GPX** carries no speed or accuracy, because GPX 1.1 has no element for them and no extension schema is introduced. The track CSV carries them.
+- **Coordinates** have 7 decimals.
+
+See EXPORT.md.
+
+## D-036 Milestone 8 delivered as export only; Home and History adjustments — Accepted (M8 request scope)
+
+The request listed GPX, both CSVs and SAF for M8. The plan's other M8 items are **not done**:
+- UI polish and high-contrast review;
+- battery profiling;
+- release signing via `keystore.properties`;
+- targetSdk review (O-5);
+- full device regression.
+
+Because ride details (M5) still do not exist, Home's recent rides are not clickable; they previously led to the empty History tab. The History placeholder no longer claims "No rides recorded" and points to Progress and Export instead.
+
 ---
 
 ## Open decisions (need review)
@@ -148,6 +197,6 @@ M7 asked for CSC only, so the Heart Rate profile is not implemented. The decoder
 | O-1 | **Map provider** (Google Maps SDK vs MapLibre + offline tiles). | Defer until M5. MapLibre fits offline-first and avoids a Google API key; Google Maps gives better default tiles but needs network and Play Services. |
 | O-2 | **Devices without Google Play Services.** Spec fixes `FusedLocationProviderClient`, which needs GMS. | Still open: M3 ships Fused only. A platform `LocationManager` fallback can be added behind the same `LocationProvider` interface without touching the engine. Needs approval since it extends a fixed decision. On a GMS-less device, `start()` currently fails with `LocationUnavailable`. |
 | O-3 | **Application ID.** Using `com.velo.cycling` (debug: `.debug` suffix). | Confirm before first store upload — it cannot change afterwards. |
-| O-4 | **Chart library.** Spec suggests Vico (3.x available). | Adopt Vico in M5 unless its Compose M3 module conflicts with the BOM. |
+| O-4 | ~~Chart library~~ | Resolved by D-033 (own Canvas charts; Vico not adopted for now). |
 | O-5 | **targetSdk 37.** | Raise during M8 after reviewing Android 17 behaviour changes on a real device. |
-| O-6 | **Week start day** for weekly analytics. | Use the device locale's first day of week (`WeekFields.of(locale)`); document in M6. |
+| O-6 | ~~Week start day~~ | Resolved by D-032 (locale's first day of week). |

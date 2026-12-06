@@ -4,6 +4,27 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestones 6 and 8 (analytics, goals, records, GPX/CSV export)
+- `domain:analytics` (new):
+  - Daily, weekly and monthly periods in the local calendar: locale week start, DST-safe days, rides regrouped after a time-zone change, rides attributed to their local start date.
+  - **Weighted average speed** (total distance ÷ total moving time).
+  - Goal tracking: today and this week, streaks, days met.
+  - Personal records: longest ride and moving time, fastest average (≥ 5 km and 10 min), top speed, elevation, best day, week and month, longest riding streak.
+  - Completed and interrupted rides count; rides still recording do not.
+- Progress screen: summary, goals, a distance chart with a goal line, an average-speed chart with gaps for periods without rides, and records.
+- Home is backed by saved rides: today, this week, recent rides.
+- `SimpleBarChart` gains a goal line and scale label. New `SimpleLineChart`.
+- `core:export` (new): streaming GPX 1.1 writer, RFC 4180 CSV writer, ride summary and track point CSV formats, all locale-independent.
+- `core:platform` (new): Storage Access Framework document sink (no storage permission; partial files removed on failure) and a calendar source that follows time-zone, date and locale changes.
+- `feature:export` (new): format and scope (all rides, a date range by local calendar days, one ride), a plan preview, and the system "create document" picker. Reached from Profile and Settings.
+- Use cases: observe progress, Home summary, plan export, export rides, exportable rides.
+- Tests: 77 new (371 total), including validation against the official GPX 1.1 XSD and a strict RFC 4180 parser, DST, time-zone change, date boundaries and interrupted rides.
+
+### Changed (M6/M8)
+- Home recent rides are not clickable until ride details exist; they previously led to the empty History tab.
+- The History placeholder no longer says "No rides recorded"; it points to Progress and Export.
+- Decisions D-031–D-036. O-4 is resolved: own charts, no Vico. O-6 is resolved: the locale's week start.
+
 ### Added: Milestone 7 (Bluetooth cycling sensors, CSC)
 - `domain:calculation` `csc/`: CSC Measurement / Feature decoder with explicit errors, and wheel and crank revolution processors (uint32 / uint16 counter rollover, uint16 event-time wrap, repeated events, stop decay, plausibility limits, re-baseline after gaps and sensor resets). Speed and cadence come from in-payload event times.
 - `RideMetricsProcessor`: GPS-only, sensors-only and hybrid accounting. In hybrid, each interval is credited by exactly one source, GPS takes over when the sensor goes stale, and the sensor resumes after reconnect without double counting.

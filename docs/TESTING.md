@@ -16,7 +16,17 @@
 
 Compose tests use the `junit4.v2` rule (StandardTestDispatcher): wait for asynchronous work (`waitUntil`) instead of relying on eager execution. ViewModel tests keep a collector on `WhileSubscribed` flows via `backgroundScope`, as the UI does.
 
-Shared test code uses Gradle test fixtures: `testFixtures(projects.core.common)` (`MainDispatcherRule`), `testFixtures(projects.domain.repository)` (`FakeUserPreferencesRepository`, `FakeRideRepository` with `failNextWrite`, `FakeLocationProvider` with `emit()`, `FakeBicycleSettingsRepository`).
+Shared test code uses Gradle test fixtures:
+- `testFixtures(projects.core.common)`: `MainDispatcherRule`.
+- `testFixtures(projects.domain.repository)`:
+  - `FakeUserPreferencesRepository`
+  - `FakeRideRepository` with `failNextWrite`
+  - `FakeLocationProvider` with `emit()`
+  - `FakeBicycleSettingsRepository`
+  - sensor fakes
+  - `FakeCalendarSource`
+  - `FakeExportDocumentSink`, which can fail on open or after N characters.
+- `testFixtures(projects.core.export)`: `ExportValidation`, an XSD validator using the **official GPX 1.1 schema** plus a strict RFC 4180 parser.
 
 GPS fixes in tests are synthetic sequences built in test code (`Fixes.kt`, engine `rideNorth()`), never shipped in production sources.
 
@@ -111,9 +121,34 @@ Not covered by automated tests: Android refusing `startForeground` (Robolectric 
 
 **Not covered, and not verifiable here:** the real Android Bluetooth stack (`GattSensorLink` and `AndroidSensorScanner` callbacks run only on a device), **any real sensor**, Android refusing a `connectedDevice` foreground start, and battery cost of reconnect backoff. See BLUETOOTH.md §10.
 
+## 5b. Milestones 6 and 8 coverage (analytics, export)
+
+**Execution status (2026-12-06):** all **371** tests pass (`clean … test --no-build-cache`), 0 failures, 0 skipped. 77 tests are new. `lintDebug`: 0 errors.
+
+| Test | Covers |
+|---|---|
+| `RideTotalsTest` (5) | **weighted average speed** (not the mean of averages), distance without moving time, max/elevation, bad stored values, **interrupted counted / active and paused excluded** |
+| `CalendarBoundaryTest` (10) | **local midnight vs UTC**, ride crossing midnight, **locale week start** (Mon/Sun), month end and **leap day**, week spanning new year, **DST spring-forward (23 h) and fall-back (25 h, repeated hour)**, day starting in a DST gap (Santiago), **time-zone change regroups the same rides**, rides recorded while travelling |
+| `ProgressReportTest` (8) | bucket counts and order, real zeros and null speed for empty periods, weighted period speed, interrupted rides in goals/records, goal status, streaks, days met, zero goal |
+| `PersonalRecordsTest` (6) | ride records, average-speed eligibility, ties, best day/week/month on local dates, streak, rides without data |
+| `AnalyticsUseCasesTest` (3) | progress updates on new rides, **regroups on a zone change**, goal changes; Home summary (today, locale week, newest rides, active ride excluded) |
+| `GpxWriterTest` (8) | **XSD-valid** single and multi-track GPX, segments, no invented `<ele>`, escaping, **German locale** decimals, longitude 180, invalid points skipped, validator rejects invalid GPX |
+| `CsvWriterTest` (6) | quoting and escaping, locale-independent fixed-point numbers, UTC/offset timestamps across DST, summary and track rows, empty cells for missing values |
+| `ExportUseCasesTest` (10) | **date range on local midnight, inclusive**, **DST fall-back range (25 h)**, range follows the current zone, blockers, **interrupted exported with status, active not**, single-ride GPX valid with segments, sensor-only rides blocked or skipped, multi-ride track CSV order, **write failure removes the document**, file names |
+| `SafExportDocumentSinkTest` (Robolectric, 4) | UTF-8 without BOM and truncation, open failure, IO failure, cancellation propagated |
+| `AndroidCalendarSourceTest` (Robolectric, 2) | zone, minute truncation, locale week start; **time-zone broadcast emits the new zone** |
+| `HomeViewModelTest` (4), `ProgressViewModelTest` (2), `ProgressScreenTest` (5) | Home from rides with weighted average; period selection kept across recreation; summary, goals, charts' spoken values, records, monthly no-goal text |
+| `ExportViewModelTest` (4), `ExportScreenTest` (4) | plan follows the selection, picker cancelled writes nothing, incomplete scopes, reversed range, failure message; plan card, blockers, choices |
+| `LiveRideFlowTest` (updated), `DependencyGraphTest` (updated) | a finished ride appears on Home and in Progress (real Room + Hilt); calendar and export sink bindings |
+
+**Not covered:**
+- The real system file picker and document providers, including cloud providers that upload on close (Robolectric writes to `file://` URIs).
+- Importing exported GPX into third-party apps.
+- Time-zone and midnight behaviour on a device.
+
 ## 6. Planned (per spec §14)
 
-Unit: HR decoding (deferred, D-030), daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
+Unit: HR decoding (deferred, D-030).
 Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recovery on hardware, service-restart session restoration.
 
 ## 7. Real-device protocol (from M4, not yet run)
@@ -121,3 +156,12 @@ Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recove
 For each: start a ride, perform the condition for ≥ 5 min, finish, compare distance/time against a reference device, inspect the route and logs.
 
 Screen locked · app backgrounded · GPS disabled mid-ride · poor reception (urban canyon / tunnel) · battery saver on · Bluetooth disabled mid-ride · sensor out of range and back · airplane mode / no internet · process killed (`adb shell am kill`) · device restart during ride · Android 8, 12, 14, latest; at least one aggressive-OEM device (Samsung/Xiaomi).
+
+**Analytics and export (M6/M8), not yet run:**
+- Home and Progress roll over at local midnight with the app open.
+- Change the time zone in system settings: today and this week regroup.
+- Change the device language to one with a Sunday week start.
+- Export GPX, summary CSV and track-point CSV to device storage and to a cloud provider (e.g. Drive), using each scope.
+- Open the GPX in at least two third-party apps.
+- Open the CSVs in a spreadsheet using a comma-decimal locale.
+- Cancel the picker; revoke storage during an export (e.g. remove the SD card): the partial file must be removed.

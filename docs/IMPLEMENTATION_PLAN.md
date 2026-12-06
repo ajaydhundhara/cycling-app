@@ -62,8 +62,22 @@ Not done, carried forward:
 ### M5 History & details
 History list with filters (7/30 days/custom) · `feature:ride-details` · route preview drawing from stored points (provider-independent Canvas) · Vico charts (speed, elevation, cadence, HR) · delete with confirmation · map provider decision (O-1).
 
-### M6 Analytics
+### M6 Analytics — ✅ complete (see notes)
 `domain:analytics`: daily/weekly/monthly buckets (local zone, locale week start), totals, distance/moving-time averages, elevation gain, goal completion, personal records · Progress screen charts · Home weekly chart and goal progress · DST tests.
+
+**M6 delivery notes.** Done:
+- `domain:analytics` with daily, weekly and monthly buckets, using the local zone and the locale's week start.
+- Weighted average speed, goal tracking with streaks, and personal records.
+- The Progress screen, with distance and speed charts.
+- Home backed by Room. This also closes the M2.5 carry-forward for today, the week and recent rides.
+- Tests for DST, zone changes, interrupted rides, date boundaries and leap days.
+
+Changes to the plan:
+- Own Canvas charts instead of Vico (D-033).
+- No monthly goal (D-032).
+- Rides belong to their local start date (D-031).
+
+Not done: frequency and goal-history charts beyond the distance chart's goal line; DST and zone-change behaviour have not been observed on a device.
 
 ### M7 Bluetooth — ✅ complete (see notes; implemented before M5/M6 at the user's request, D-025)
 `core:bluetooth`: permissions, scan, connect, GATT queue, CSC/HR decoding, rollover, reconnection · `feature:sensor-management` · sensor-only and hybrid modes in engine · tests for decoding and fallback.
@@ -78,10 +92,28 @@ Not done:
 - **Recorded fixtures**: all fixtures are synthetic. The capture path exists (BLUETOOTH.md §9).
 - Showing stored sensor samples (cadence/speed-source charts) needs ride details (M5).
 
-### M8 Export & release
+### M8 Export & release — ◐ export complete; release items not done (D-036)
 `core:export` GPX/CSV writers + validation tests · SAF flows (`feature:export`) · UI polish, high-contrast review · battery profiling · R8 release config + signing via `keystore.properties` (not committed) · targetSdk review (O-5) · full regression.
+
+**M8 delivery notes (export scope, as requested).** Done:
+- `core:export` with GPX 1.1 and two RFC 4180 CSVs, validated against the official XSD and a strict parser.
+- `core:platform` SAF document sink.
+- `feature:export` with all, date-range (local calendar boundaries) and single-ride scopes.
+- Export rows enabled in Profile and Settings.
+
+Changes to the plan:
+- One file per export, no `OpenDocumentTree` bulk export (D-034).
+- Extra CSV columns (D-035).
+
+Not done:
+- UI polish and high-contrast review.
+- Battery profiling.
+- Release signing.
+- targetSdk review.
+- Device regression.
+- Trying the picker and cloud providers on a device.
 
 ## 3. Recommended versions (pinned in `gradle/libs.versions.toml`)
 
 AGP 9.5.3 · Gradle 9.9.3 · Kotlin 2.4.21 · KSP 2.3.15 · Compose BOM 2026.12.00 · Hilt 2.61 · Navigation 2.10.2 · Lifecycle 2.11.1 · Activity 1.13.0 · Core 1.19.1 · DataStore 1.3.0 · Coroutines 1.11.0 · Serialization 1.13.0 · Robolectric 4.18.1 · MockK 1.14.13 · Turbine 1.2.1.
-Added: Room 2.8.5 (M2), play-services-location 21.4.0 (M3). To add later: Vico 3.4.0 (M5).
+Added: Room 2.8.5 (M2), play-services-location 21.4.0 (M3). Vico is not used (D-033). No dependency was added in M6/M8.

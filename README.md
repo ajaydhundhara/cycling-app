@@ -4,13 +4,27 @@
 
 VELO is an offline-first personal cycling fitness app for Android. It records rides with GPS and/or Bluetooth cycling sensors, keeps a local history, and turns that history into progress analytics. No account, no backend, no network required.
 
-> **Status:** Milestones 1–4 and 7 are complete and build-verified: you can record a GPS ride with a live dashboard, a persistent notification with Pause/Resume/Finish, and recovery after the app is killed. Bluetooth Cycling Speed and Cadence sensors can be scanned, tested, saved and used for sensors-only or hybrid (sensor + GPS fallback) rides. Milestones 5 (history) and 6 (analytics) were skipped at the user's request and are not started. Debug and release builds pass, 294 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device or with any real sensor yet**: no sensor model is claimed compatible. See [TASK_STATUS.md](TASK_STATUS.md).
+> **Status:** Milestones 1–4, 6 and 7 are complete and build-verified, and so is the export part of Milestone 8.
+>
+> **What you can do:**
+> - Record a GPS ride with a live dashboard, a persistent notification with Pause/Resume/Finish, and recovery after the app is killed.
+> - Use Bluetooth Cycling Speed and Cadence sensors in sensors-only or hybrid rides.
+> - See daily, weekly and monthly analytics with goals, charts and personal records.
+> - Export rides as GPX 1.1 or CSV through the system file picker.
+>
+> **Not done:**
+> - Milestone 5 (ride history and details).
+> - The release items of Milestone 8 (signing, high-contrast review, battery profiling).
+>
+> Debug and release builds pass, 371 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device or with any real sensor yet**, and no sensor model is claimed compatible. See [TASK_STATUS.md](TASK_STATUS.md).
 
 ## What works today
 
 - Five-tab app shell (Home, Ride, History, Progress, Profile) plus Settings.
 - Dark / Light / System theme, persisted; kilometres or miles; daily and weekly distance goals.
-- Home dashboard UI: greeting, date, today's metrics, daily goal progress, weekly distance chart, recent rides, Start cycling. Until rides are stored (Milestone 2) it shows empty states — sample data appears only in Compose previews and tests.
+- Home dashboard from saved rides: greeting, date, today's metrics, daily goal progress, this week's distance chart, recent rides, Start cycling. Empty states without rides; sample data appears only in Compose previews and tests.
+- Progress: daily / weekly / monthly totals in the local calendar (DST and time-zone safe), weighted average speed, goal progress and streaks, distance and average-speed charts, personal records.
+- Export: GPX 1.1 routes, ride summary CSV and track point CSV for all rides, a date range or one ride, written with the Storage Access Framework (no storage permission). Output is validated against the official GPX schema and RFC 4180 in tests.
 - Ride Preparation with persisted tracking-mode choice, live GPS readiness (permission, precise location, location switch), the location permission flow (including "open settings" after a permanent denial), and wheel circumference from the local database. Start is enabled for GPS-only rides once GPS is ready.
 - Local persistence: Room database for rides, GPS track points, the crash-recovery pointer, sensors and bicycle settings; DataStore for preferences.
 - Live ride recording: a location foreground service keeps recording with the screen off or in another app. The persistent notification shows distance and time with Pause/Resume/Finish. The live dashboard shows current/average/max speed, distance, moving and elapsed time, elevation gain, and GPS and recording status, with a summary when you finish. An active-ride bar appears on other screens. A ride interrupted by the app being killed is restored, paused, on the next launch or service restart.
@@ -75,12 +89,12 @@ feature/*               Screens + ViewModels: home, ride-setup, ride-history, pr
 docs/                   Product and technical documentation
 ```
 
-Further modules (export, map-contract, ride-details) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Further modules (map-contract, ride-details) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documentation
 
 - [Product requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Decisions](DECISIONS.md)
-- [Database](docs/DATABASE.md) · [Tracking engine](docs/TRACKING_ENGINE.md) · [Bluetooth](docs/BLUETOOTH.md)
+- [Database](docs/DATABASE.md) · [Tracking engine](docs/TRACKING_ENGINE.md) · [Bluetooth](docs/BLUETOOTH.md) · [Analytics](docs/ANALYTICS.md)
 - [UI/UX](docs/UI_UX.md) · [Export](docs/EXPORT.md) · [Testing](docs/TESTING.md)
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Task status](TASK_STATUS.md) · [Changelog](CHANGELOG.md)

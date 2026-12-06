@@ -34,8 +34,14 @@
         <item quantity="one">Weekly goal streak: %d week</item>
         <item quantity="other">Weekly goal streak: %d weeks</item>
     </plurals>
-    <string name="progress_goal_met_days">Daily goal met on %1$d of the last %2$d days</string>
-    <string name="progress_goal_met_weeks">Weekly goal met in %1$d of the last %2$d weeks</string>
+    <plurals name="progress_goal_met_days">
+        <item quantity="one">Daily goal met on %1$d of the last %2$d day</item>
+        <item quantity="other">Daily goal met on %1$d of the last %2$d days</item>
+    </plurals>
+    <plurals name="progress_goal_met_weeks">
+        <item quantity="one">Weekly goal met in %1$d of the last %2$d week</item>
+        <item quantity="other">Weekly goal met in %1$d of the last %2$d weeks</item>
+    </plurals>
     <string name="progress_no_monthly_goal">There is no monthly goal. Daily and weekly goals are set in Settings.</string>
 
     <string name="progress_distance_chart">Distance</string>
@@ -60,5 +66,8 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="progress_record_streak_label">Longest riding streak</string>
-    <string name="progress_all_time">All time: %1$d rides · %2$s %3$s</string>
+    <plurals name="progress_all_time">
+        <item quantity="one">All time: %1$d ride · %2$s %3$s</item>
+        <item quantity="other">All time: %1$d rides · %2$s %3$s</item>
+    </plurals>
 </resources>

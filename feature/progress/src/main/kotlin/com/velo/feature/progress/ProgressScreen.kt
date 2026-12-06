@@ -212,8 +212,8 @@ private fun GoalsCard(report: ProgressReport, units: UnitSystem, locale: Locale)
             val detail = when {
                 report.period == AnalyticsPeriod.MONTH -> stringResource(R.string.progress_no_monthly_goal)
                 met == null -> null
-                report.period == AnalyticsPeriod.DAY -> stringResource(R.string.progress_goal_met_days, met, report.buckets.size)
-                else -> stringResource(R.string.progress_goal_met_weeks, met, report.buckets.size)
+                report.period == AnalyticsPeriod.DAY -> pluralStringResource(R.plurals.progress_goal_met_days, report.buckets.size, met, report.buckets.size)
+                else -> pluralStringResource(R.plurals.progress_goal_met_weeks, report.buckets.size, met, report.buckets.size)
             }
             detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = VeloTheme.colors.textSecondary) }
         }
@@ -322,7 +322,7 @@ private fun RecordsCard(report: ProgressReport, units: UnitSystem, locale: Local
             }
             val all = MetricFormatter.distance(report.allTime.distanceMeters, units, locale)
             Text(
-                stringResource(R.string.progress_all_time, report.allTime.rideCount, all.value, all.unit),
+                pluralStringResource(R.plurals.progress_all_time, report.allTime.rideCount, report.allTime.rideCount, all.value, all.unit),
                 style = MaterialTheme.typography.bodySmall,
                 color = VeloTheme.colors.textSecondary,
             )

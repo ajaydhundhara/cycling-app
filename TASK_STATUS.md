@@ -1,17 +1,44 @@
 # Task Status
 
-Last updated: 2026-12-06 · Current milestone: **7 — Bluetooth sensors (complete, build-verified, awaiting review; not verified with real sensors)**
+Last updated: 2026-12-06 · Current milestones: **6 — Analytics and 8 — Export (complete as requested, build-verified, awaiting review; not verified on a device)**
 
 | Milestone | Status |
 |---|---|
 | 1. Foundation | ✅ Complete |
-| 2. Database | ✅ Complete (Home/Settings wiring carried forward, see below) |
+| 2. Database | ✅ Complete (carried-forward Home wiring done in M6, wheel editor in M7) |
 | 3. GPS Engine | ✅ Complete |
 | 4. Live Tracking | ✅ Complete — awaiting review (not verified on a device) |
 | 5. Ride History & Details | ⏳ Not started (skipped at the user's request, D-025) |
-| 6. Analytics | ⏳ Not started (skipped at the user's request, D-025) |
+| 6. Analytics | ✅ Complete — awaiting review (not verified on a device) |
 | 7. Bluetooth | ✅ Complete — awaiting review (**no real-sensor verification**) |
-| 8. Export & Release | ⏳ Not started |
+| 8. Export & Release | ◐ Export complete — awaiting review; release items not done (D-036) |
+
+## Milestones 6 and 8 checklist
+
+- [x] Daily, weekly and monthly analytics on **local calendar boundaries**: locale week start, DST days of 23 or 25 hours, regrouping after a time-zone change, rides attributed to their local start date (D-031)
+- [x] **Weighted average speed** (total distance ÷ total moving time) everywhere; "–" instead of 0 without moving time
+- [x] Distance chart (with goal line) and average-speed chart (gaps for periods without rides)
+- [x] Personal records: distance, moving time, average speed (≥ 5 km and 10 min), top speed, elevation, best day, week and month, riding streak
+- [x] Goal tracking: today and this week with progress, streaks, days met, periods meeting the goal; the monthly view explains there is no monthly goal
+- [x] Interrupted rides counted and exported (with their status); rides still recording excluded
+- [x] Home backed by saved rides (today, this week, recent rides); closes M2.5
+- [x] GPX 1.1 export (tracks, segments, elevation only when known), **validated against the official XSD** in tests
+- [x] Ride summary CSV and track point CSV (RFC 4180, locale-independent), **validated with a strict parser** in tests
+- [x] Storage Access Framework: create-document picker, no storage permission, streaming writes, partial file removed on failure
+- [x] Export scopes: all rides, date range (local midnight, inclusive, DST-safe), one ride; plan preview with blockers (no rides, no route, invalid range, missing ride)
+- [x] Tests: **371 passing, 0 failing, 0 skipped** (77 new), covering date boundaries, time-zone changes, DST, interrupted sessions and export correctness
+- [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors), no build cache
+- [x] Docs: ANALYTICS (new), EXPORT (rewritten), ARCHITECTURE, UI_UX, TESTING, IMPLEMENTATION_PLAN, DECISIONS (D-031–D-036; O-4 and O-6 resolved), README, CHANGELOG
+- [ ] **Device verification**: not run. The real file picker, cloud providers, third-party GPX import and midnight/time-zone behaviour were never observed on hardware (protocol in TESTING.md §7).
+- [ ] Plan items for M8 not requested and **not done**: UI polish and high-contrast review, battery profiling, release signing, targetSdk review (O-5), full device regression
+- [ ] Not done: bulk export to a folder; exporting sensor samples (cadence); frequency and goal-history charts beyond the goal line
+- [ ] Milestone 5 (history list, ride details, route preview, delete) is still not started. Home's recent rides are not clickable until then.
+
+Known limitations:
+- A ride crossing midnight counts entirely on its start day.
+- There is no monthly goal.
+- Records show dates in the current zone.
+- Progress and Home recompute from all saved rides on each change. That is fine for a personal history; it has not been profiled with thousands of rides.
 
 ## Milestone 7 checklist
 
