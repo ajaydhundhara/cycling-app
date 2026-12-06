@@ -36,12 +36,15 @@ include(":core:location")
 include(":core:permissions")
 include(":core:tracking")
 include(":core:bluetooth")
+include(":core:export")
+include(":core:platform")
 
 include(":service:ride-tracking")
 
 include(":domain:repository")
 include(":domain:usecase")
 include(":domain:calculation")
+include(":domain:analytics")
 
 include(":feature:home")
 include(":feature:ride-setup")
