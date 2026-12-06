@@ -13,8 +13,12 @@ import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
 import com.velo.domain.calculation.Haversine
 import com.velo.domain.repository.MonotonicClock
+import com.velo.domain.repository.fake.FakeBicycleSettingsRepository
+import com.velo.domain.repository.fake.FakeBluetoothAvailabilityProvider
 import com.velo.domain.repository.fake.FakeLocationProvider
 import com.velo.domain.repository.fake.FakeRideRepository
+import com.velo.domain.repository.fake.FakeSensorConnectionManager
+import com.velo.domain.repository.fake.FakeSensorDeviceRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -62,6 +66,10 @@ class RideTrackingEngineTest {
         clock = wallClock(),
         scope = scope,
         config = config,
+        sensorConnections = FakeSensorConnectionManager(),
+        sensorDevices = FakeSensorDeviceRepository(),
+        bicycleSettings = FakeBicycleSettingsRepository(),
+        bluetooth = FakeBluetoothAvailabilityProvider(),
     )
 
     private fun TestScope.fixAt(northMeters: Double, speed: Float? = null, accuracy: Float? = 5f, altitude: Double? = null) =
@@ -220,10 +228,10 @@ class RideTrackingEngineTest {
     }
 
     @Test
-    fun `bluetooth modes are not available yet`() = runTest {
+    fun `sensor modes without a saved sensor create nothing`() = runTest {
         val engine = engine()
-        assertEquals(StartResult.UnsupportedMode, engine.start(TrackingMode.SENSORS_ONLY))
-        assertEquals(StartResult.UnsupportedMode, engine.start(TrackingMode.HYBRID))
+        assertEquals(StartResult.NoSensor, engine.start(TrackingMode.SENSORS_ONLY))
+        assertEquals(StartResult.NoSensor, engine.start(TrackingMode.HYBRID))
         assertTrue(repo.rides.value.isEmpty())
         assertFalse(location.isStarted)
     }

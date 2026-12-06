@@ -65,7 +65,14 @@ Batch writes go through `RideRepository.checkpoint` every 20 points or 10 s, and
 
 ## 5. Hybrid / sensor modes
 
-See [BLUETOOTH.md](BLUETOOTH.md#hybrid-rules). Speed source per sample is recorded so analytics and exports remain explainable.
+Implemented in M7 (DECISIONS D-024). The engine feeds GPS fixes and decoded CSC notifications into `RideMetricsProcessor`. The processor decides per interval which source credits distance and speed. The rules are in [BLUETOOTH.md §7](BLUETOOTH.md#7-modes-and-hybrid-rules--ridemetricsprocessor).
+
+- **Start**: sensor modes need a saved CSC sensor (sensors only: one that reports wheel revolutions) → otherwise `NoSensor`. Sensors only also needs Bluetooth on and `BLUETOOTH_CONNECT` → otherwise `BluetoothUnavailable(availability)`. Hybrid starts with Bluetooth off and runs on GPS until the sensor connects. Location updates start only for modes that use GPS. The wheel circumference is read once (D-027).
+- **Connections**: requested as client `ride-tracking` at start and recovery, kept while paused, released on finish.
+- **Notifications** are processed only while ACTIVE. Undecodable values increment `sensorDecodeFailures`. Pause/resume breaks the segment, so sensor counters re-baseline.
+- **Ticker** (1 s) also settles pending GPS credit when a sensor goes stale.
+- **Live state** adds `cadenceRpm`, `speedSource` and `sensorSignal` (`OFF`, `BLUETOOTH_UNAVAILABLE`, `CONNECTING`, `RECONNECTING`, `NO_DATA`, `RECEIVING`).
+- **Persistence**: sensor samples (≤ 1 per device per second, with speed source) are written after each checkpoint and before finishing.
 
 ## 6. Foreground service (implemented, M4)
 

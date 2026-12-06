@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.core.location)
     implementation(projects.core.tracking)
+    implementation(projects.core.bluetooth)
     implementation(projects.service.rideTracking)
     implementation(projects.domain.repository)
     implementation(projects.domain.usecase)
@@ -47,6 +48,7 @@ dependencies {
     implementation(projects.feature.rideHistory)
     implementation(projects.feature.progress)
     implementation(projects.feature.settings)
+    implementation(projects.feature.sensorManagement)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

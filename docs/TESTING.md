@@ -89,10 +89,32 @@ GPS fixes in tests are synthetic sequences built in test code (`Fixes.kt`, engin
 
 Not covered by automated tests: Android refusing `startForeground` (Robolectric does not enforce foreground-service start rules); the notification-permission dialog itself (pre-granted in tests); real background delivery of Fused Location with the screen off.
 
+## 5a. Milestone 7 coverage (Bluetooth / CSC)
+
+**Execution status (2026-12-06):** all **294** tests pass (`clean … test --no-build-cache`), 0 failures, 0 skipped. `lintDebug`: 0 errors. The 4 InlinedApi warnings are compile-time constants used behind SDK checks.
+
+| Test | Covers |
+|---|---|
+| `CscDecoderTest` | wheel-only, crank-only, combined, reserved flag bits, trailing bytes, empty / truncated values, feature bits, hex helper |
+| `RevolutionProcessorTest` | speed and cadence maths, uint32 wheel and uint16 crank rollover, event-time wrap, repeated events, stop decay, invalid event time, implausible values, sensor reset, gaps > 60 s, circumference |
+| `CscFixtureReplayTest` | replays the 7 fixtures in `src/test/resources/csc` (**synthetic**, see BLUETOOTH.md §9) against expected distance / speed / cadence |
+| `RideMetricsProcessorTest` | GPS-only parity, sensors-only, hybrid fallback when the sensor goes stale, **no double counting** on return, epoch reset on reconnect, pause re-baseline, multi-device takeover, cadence, recovery |
+| `RideTrackingEngineSensorTest` (9) | start rules (no sensor, no speed sensor, Bluetooth unavailable, hybrid with Bluetooth off), hybrid fallback + reconnect (expected 266 m / 42 points), cadence, pause, malformed notifications counted, recovery reconnects, sensor forgotten mid-ride |
+| `ReconnectPolicyAndQueueTest`, `AndroidSensorConnectionManagerTest` (Robolectric) | backoff sequence and cap, GATT queue serialisation / timeout / failPending, links shared between clients until the last release, Bluetooth off/on, missing connect permission, notification forwarding |
+| `SensorUseCasesTest` | scan merging (repeated advertisements, name kept), save with the sensor's own capabilities, saved sensors with connection status, forget, test-connection lifecycle, wheel circumference range |
+| `BluetoothPermissionTest` | permissions per API level and purpose, result classification |
+| `SensorManagementViewModelTest`, `SensorManagementScreenTest` | scan window and errors, test connection, save once capabilities are known, forget confirmation, wheel presets and validation, Bluetooth states, compatibility note |
+| `RideSetupViewModelTest` / `RideSetupScreenTest` (updated) | readiness per mode, hybrid warns but starts, sensors-only blocked with reason and action |
+| `LiveRideScreenTest` (updated) | sensor pill, speed source, cadence tile, missing-sensor notice |
+| `RideNotificationTest` (updated) | sensor warnings only while recording; foreground types per mode |
+| `DependencyGraphTest` (updated) | Bluetooth bindings resolve in the production Hilt graph; one shared connection manager |
+
+**Not covered, and not verifiable here:** the real Android Bluetooth stack (`GattSensorLink` and `AndroidSensorScanner` callbacks run only on a device), **any real sensor**, Android refusing a `connectedDevice` foreground start, and battery cost of reconnect backoff. See BLUETOOTH.md §10.
+
 ## 6. Planned (per spec §14)
 
-Unit: CSC/HR decoding, wheel/cadence maths, counter rollover, daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
-Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recovery, service-restart session restoration.
+Unit: HR decoding (deferred, D-030), daily/weekly/monthly analytics (incl. DST and week-start), CSV formatting, GPX validity.
+Integration: migrations from v1 onward, service ↔ UI, sensor disconnect/recovery on hardware, service-restart session restoration.
 
 ## 7. Real-device protocol (from M4, not yet run)
 

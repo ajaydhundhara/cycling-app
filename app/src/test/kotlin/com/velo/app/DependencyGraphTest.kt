@@ -8,6 +8,9 @@ import com.velo.domain.repository.MonotonicClock
 import com.velo.domain.repository.RideRepository
 import com.velo.domain.repository.SensorDeviceRepository
 import com.velo.domain.repository.location.LocationProvider
+import com.velo.domain.repository.sensor.BluetoothAvailabilityProvider
+import com.velo.domain.repository.sensor.SensorConnectionManager
+import com.velo.domain.repository.sensor.SensorScanner
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -24,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import javax.inject.Inject
 
-/** The production Hilt graph provides the M2/M3 data and tracking layer. */
+/** The production Hilt graph provides the data, tracking and Bluetooth layers. */
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class)
@@ -39,6 +42,10 @@ class DependencyGraphTest {
     @Inject lateinit var bicycleSettingsRepository: BicycleSettingsRepository
     @Inject lateinit var sensorDeviceRepository: SensorDeviceRepository
     @Inject lateinit var monotonicClock: MonotonicClock
+    @Inject lateinit var sensorConnections: SensorConnectionManager
+    @Inject lateinit var sensorConnectionsAgain: SensorConnectionManager
+    @Inject lateinit var sensorScanner: SensorScanner
+    @Inject lateinit var bluetooth: BluetoothAvailabilityProvider
 
     @Before fun inject() = hiltRule.inject()
 
@@ -50,5 +57,15 @@ class DependencyGraphTest {
         assertNull(rideRepository.getRecoveryState())
         val t1 = monotonicClock.elapsedRealtimeNanos()
         assertTrue(monotonicClock.elapsedRealtimeNanos() >= t1)
+    }
+
+    @Test
+    fun bluetoothLayerIsWired() {
+        assertSame("one connection manager is shared by ride and preview", sensorConnections, sensorConnectionsAgain)
+        assertTrue(sensorConnections.connections.value.isEmpty())
+        // Robolectric reports an adapter; whatever its state, availability must be readable.
+        bluetooth.refresh()
+        bluetooth.availability.value
+        sensorScanner.toString()
     }
 }

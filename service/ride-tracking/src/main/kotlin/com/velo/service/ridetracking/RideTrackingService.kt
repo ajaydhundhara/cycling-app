@@ -1,14 +1,18 @@
 package com.velo.service.ridetracking
 
+import android.Manifest
 import android.app.Service
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.velo.core.model.FinishResult
+import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
 import com.velo.core.model.TransitionResult
 import com.velo.core.model.UnitSystem
@@ -30,7 +34,7 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 /**
- * Location foreground service that keeps the ride recording while the screen is off or another
+ * Foreground service (type location and/or connectedDevice, by tracking mode) that keeps the ride recording while the screen is off or another
  * app is in front. The [RideTrackingEngine] (an app-scoped singleton) does the tracking; this
  * service keeps the process in the foreground, shows the persistent notification and handles its
  * actions. It stops itself as soon as no ride is in progress.
@@ -119,16 +123,19 @@ class RideTrackingService : Service() {
         if (isForeground) return true
         val content = rideNotificationContent(engine.state.value, UnitSystem.METRIC, problem = null)
         return try {
-            ServiceCompat.startForeground(
-                this,
-                RideNotifications.NOTIFICATION_ID,
-                notifications.build(content),
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0,
-            )
+            val types = foregroundServiceTypes(
+                mode = engine.state.value.trackingMode,
+                sdkInt = Build.VERSION.SDK_INT,
+                locationGranted = granted(Manifest.permission.ACCESS_FINE_LOCATION) ||
+                    granted(Manifest.permission.ACCESS_COARSE_LOCATION),
+                bluetoothConnectGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                    granted(Manifest.permission.BLUETOOTH_CONNECT),
+            ) ?: return false
+            ServiceCompat.startForeground(this, RideNotifications.NOTIFICATION_ID, notifications.build(content), types)
             isForeground = true
             true
         } catch (e: SecurityException) {
-            false // location permission revoked
+            false // location / Bluetooth permission revoked
         } catch (e: IllegalStateException) {
             false // ForegroundServiceStartNotAllowedException: started from the background
         }
@@ -144,6 +151,9 @@ class RideTrackingService : Service() {
             stopSelf()
         }
     }
+
+    private fun granted(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun notify(content: RideNotificationContent) {
         val manager = NotificationManagerCompat.from(this)
@@ -168,5 +178,29 @@ class RideTrackingService : Service() {
 
         fun intent(context: Context, action: String): Intent =
             Intent(context, RideTrackingService::class.java).setAction(action)
+
+        /**
+         * Foreground service types for [mode] (Android 14+ checks each type's runtime permission).
+         * [mode] is null after a sticky restart, before recovery: the types are then derived from
+         * the permissions held. Returns null when no type can be used (the start is refused).
+         */
+        fun foregroundServiceTypes(
+            mode: TrackingMode?,
+            sdkInt: Int,
+            locationGranted: Boolean,
+            bluetoothConnectGranted: Boolean,
+        ): Int? {
+            if (sdkInt < Build.VERSION_CODES.Q) return 0
+            val location = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            val types = when (mode) {
+                TrackingMode.GPS_ONLY -> if (locationGranted) location else 0
+                TrackingMode.SENSORS_ONLY -> if (bluetoothConnectGranted) device else 0
+                // Hybrid can run on GPS alone: the sensor type is added only when it is allowed.
+                TrackingMode.HYBRID -> if (locationGranted) location or (if (bluetoothConnectGranted) device else 0) else 0
+                null -> (if (locationGranted) location else 0) or (if (bluetoothConnectGranted) device else 0)
+            }
+            return types.takeIf { it != 0 }
+        }
     }
 }

@@ -1,6 +1,6 @@
 # Task Status
 
-Last updated: 2026-12-06 · Current milestone: **4 — Live Tracking (complete, build-verified, awaiting review)**
+Last updated: 2026-12-06 · Current milestone: **7 — Bluetooth sensors (complete, build-verified, awaiting review; not verified with real sensors)**
 
 | Milestone | Status |
 |---|---|
@@ -8,10 +8,31 @@ Last updated: 2026-12-06 · Current milestone: **4 — Live Tracking (complete, 
 | 2. Database | ✅ Complete (Home/Settings wiring carried forward, see below) |
 | 3. GPS Engine | ✅ Complete |
 | 4. Live Tracking | ✅ Complete — awaiting review (not verified on a device) |
-| 5. Ride History & Details | ⏳ Not started |
-| 6. Analytics | ⏳ Not started |
-| 7. Bluetooth | ⏳ Not started |
+| 5. Ride History & Details | ⏳ Not started (skipped at the user's request, D-025) |
+| 6. Analytics | ⏳ Not started (skipped at the user's request, D-025) |
+| 7. Bluetooth | ✅ Complete — awaiting review (**no real-sensor verification**) |
 | 8. Export & Release | ⏳ Not started |
+
+## Milestone 7 checklist
+
+- [x] BLE permissions: `BLUETOOTH_SCAN` (`neverForLocation`) / `BLUETOOTH_CONNECT` on 12+, legacy permissions + location for scanning on 8–11; request, permanent denial, enable Bluetooth
+- [x] Device scanning (CSC service filter, 20 s window, merged by address, sorted by signal)
+- [x] GATT connections: discovery, CCCD write, optional feature read, serialised operation queue with timeouts
+- [x] CSC Measurement decoder (+ Feature), with explicit errors for malformed values
+- [x] Wheel revolution processing (uint32 rollover) and crank revolution processing (uint16 rollover), event-time wrap
+- [x] Wheel circumference configuration (presets + manual, 1000–3000 mm)
+- [x] Speed and cadence calculation from in-payload event times, with stop decay and plausibility limits
+- [x] Disconnection and reconnection: exponential backoff 1–30 s, waits for Bluetooth, re-baselines on reconnect
+- [x] Hybrid GPS fallback without double counting; sensors-only mode with no fabricated route
+- [x] Sensor management UI; sensor status on Ride Setup, the live dashboard and the notification
+- [x] Decoder fixtures + replay test. **The fixtures are synthetic** (generated from the spec byte layout and labelled as such), not recorded. A capture log exists to record real ones (BLUETOOTH.md §9).
+- [x] Tests: **294 passing, 0 failing, 0 skipped** (99 new)
+- [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors), no build cache
+- [x] Docs: BLUETOOTH (rewritten), TRACKING_ENGINE, ARCHITECTURE, UI_UX, TESTING, IMPLEMENTATION_PLAN, DECISIONS (D-024–D-030), README, CHANGELOG
+- [ ] **Real compatible sensors: not tested.** No sensor, phone or emulator was available. No hardware compatibility is claimed. Protocol: BLUETOOTH.md §10.
+- [ ] Heart-rate sensors: not implemented (not requested for M7; D-030)
+
+Known limitations: sensors-only distance is lost across a notification gap of more than 60 s; hybrid can lose up to one GPS interval at a sensor dropout; a live but wrong sensor cannot be detected; a circumference change applies to the next ride; a sensor forgotten mid-ride stays connected until the ride ends; the sensor pill shows nothing while paused.
 
 ## Milestone 4 checklist
 
@@ -25,7 +46,7 @@ Last updated: 2026-12-06 · Current milestone: **4 — Live Tracking (complete, 
 - [x] Tests: permission denial, service lifecycle, notification actions, process recreation (activity recreate, sticky restart, launch recovery), session recovery; **195 passing, 0 failing, 0 skipped**; app suite stable over 3 extra clean runs
 - [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors)
 - [ ] **On-device verification of screen-locked and app-switched recording**: no device or emulator available. The design follows the platform rules (location foreground service, while-in-use permission granted before start, started from a visible activity), but real delivery under Doze, battery saver and OEM killers has not been observed.
-- [ ] BLE and map provider: out of scope (M7, O-1)
+- [ ] Map provider: out of scope (O-1)
 
 ## Milestones 2–3 checklist
 

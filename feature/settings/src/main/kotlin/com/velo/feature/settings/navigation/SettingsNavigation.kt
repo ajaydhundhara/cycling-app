@@ -17,10 +17,10 @@ data object SettingsDestination
 fun NavController.navigateToProfile(navOptions: NavOptions? = null) = navigate(ProfileDestination, navOptions)
 fun NavController.navigateToSettings(navOptions: NavOptions? = null) = navigate(SettingsDestination, navOptions)
 
-fun NavGraphBuilder.profileScreen(onOpenSettings: () -> Unit) {
-    composable<ProfileDestination> { ProfileRoute(onOpenSettings = onOpenSettings) }
+fun NavGraphBuilder.profileScreen(onOpenSettings: () -> Unit, onOpenSensors: () -> Unit) {
+    composable<ProfileDestination> { ProfileRoute(onOpenSettings = onOpenSettings, onOpenSensors = onOpenSensors) }
 }
 
-fun NavGraphBuilder.settingsScreen(onBack: () -> Unit) {
-    composable<SettingsDestination> { SettingsRoute(onBack = onBack) }
+fun NavGraphBuilder.settingsScreen(onBack: () -> Unit, onOpenSensors: () -> Unit) {
+    composable<SettingsDestination> { SettingsRoute(onBack = onBack, onOpenSensors = onOpenSensors) }
 }

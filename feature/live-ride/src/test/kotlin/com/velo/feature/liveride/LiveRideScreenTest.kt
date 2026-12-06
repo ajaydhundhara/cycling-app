@@ -1,5 +1,6 @@
 package com.velo.feature.liveride
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -9,6 +10,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.velo.core.designsystem.theme.VeloTheme
 import com.velo.core.model.GpsSignal
+import com.velo.core.model.MeasurementSource
+import com.velo.core.model.SensorSignal
 import com.velo.core.model.LiveRideState
 import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
@@ -108,5 +111,38 @@ class LiveRideScreenTest {
         compose.onNodeWithText("No ride in progress").assertExists()
         compose.onNodeWithText("Prepare a ride").performClick()
         assertEquals(listOf("setup"), events)
+    }
+
+    @Test
+    fun sensorOnlyRideShowsSensorStatusAndCadenceInsteadOfGps() {
+        val sensorRide = ride.copy(
+            trackingMode = TrackingMode.SENSORS_ONLY, gpsSignal = GpsSignal.OFF, cadenceRpm = 87,
+            speedSource = MeasurementSource.BLUETOOTH_SENSOR, sensorSignal = SensorSignal.RECEIVING,
+        )
+        show(LiveRideUiState.Riding(sensorRide, UnitSystem.METRIC, keepScreenOn = false))
+        compose.onNodeWithText("Sensor connected").assertExists()
+        compose.onNodeWithText("GPS off").assertDoesNotExist()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Cadence: 87 rpm"))
+    }
+
+    @Test
+    fun sensorOnlyWithoutDataWarnsThatDistanceIsNotCounted() {
+        val sensorRide = ride.copy(
+            trackingMode = TrackingMode.SENSORS_ONLY, gpsSignal = GpsSignal.OFF, cadenceRpm = null,
+            speedSource = null, sensorSignal = SensorSignal.RECONNECTING,
+        )
+        show(LiveRideUiState.Riding(sensorRide, UnitSystem.METRIC, keepScreenOn = false))
+        compose.onNodeWithText("Sensor reconnecting").assertExists()
+        compose.onNodeWithText("No data from the speed sensor. Distance is not counted until it reconnects.").assertExists()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription("Cadence: – rpm"))
+    }
+
+    @Test
+    fun hybridRideShowsTheSpeedSource() {
+        val hybrid = ride.copy(trackingMode = TrackingMode.HYBRID, speedSource = MeasurementSource.GPS, sensorSignal = SensorSignal.RECONNECTING)
+        show(LiveRideUiState.Riding(hybrid, UnitSystem.METRIC, keepScreenOn = false))
+        compose.onNodeWithText("Speed from GPS").assertExists()
+        compose.onNodeWithText("GPS good").assertExists()
+        compose.onNodeWithText("Sensor reconnecting").assertExists()
     }
 }

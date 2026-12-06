@@ -9,6 +9,10 @@
     <string name="ride_notification_gps_acquiring">Searching for GPS</string>
     <string name="ride_notification_gps_weak">Weak GPS</string>
     <string name="ride_notification_gps_lost">GPS signal lost</string>
+    <string name="ride_notification_sensor_connecting">Connecting sensor</string>
+    <string name="ride_notification_sensor_reconnecting">Sensor disconnected, reconnecting</string>
+    <string name="ride_notification_sensor_no_data">No sensor data</string>
+    <string name="ride_notification_sensor_bluetooth">Bluetooth unavailable</string>
     <string name="ride_notification_location_unavailable">Location is unavailable. Check permission and location settings.</string>
     <string name="ride_notification_save_failed">The ride could not be saved. Tap Finish to try again.</string>
     <string name="ride_action_pause">Pause</string>

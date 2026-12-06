@@ -32,7 +32,7 @@ class RideSetupScreenTest {
         VeloTheme {
             RideSetupScreen(
                 uiState = RideSetupUiState(
-                    TrackingMode.GPS_ONLY, readiness, wheel,
+                    TrackingMode.GPS_ONLY, readiness, wheelCircumferenceMm = wheel,
                     startBlocker = blocker ?: startBlocker(TrackingMode.GPS_ONLY, readiness, rideInProgress = false),
                     startError = error,
                 ),
@@ -111,5 +111,53 @@ class RideSetupScreenTest {
         show(GpsReadiness.READY, wheel = 2096)
         scrollToText("2096 mm")
         compose.onNodeWithText("2096 mm").assertExists()
+    }
+
+    @Test
+    fun sensorModeShowsBluetoothStatusAndActions() {
+        val sensorActions = mutableListOf<SensorAction>()
+        compose.setContent {
+            VeloTheme {
+                RideSetupScreen(
+                    uiState = RideSetupUiState(
+                        selectedMode = TrackingMode.SENSORS_ONLY,
+                        gpsReadiness = GpsReadiness.PERMISSION_REQUIRED,
+                        sensorReadiness = SensorReadiness.NO_SENSOR,
+                        wheelCircumferenceMm = 2105,
+                        startBlocker = StartBlocker.NO_SENSOR,
+                    ),
+                    onSelectMode = {},
+                    onGpsAction = { actions += it },
+                    onSensorAction = { sensorActions += it },
+                )
+            }
+        }
+        scrollToText("Manage sensors")
+        compose.onNodeWithText("Bluetooth sensor · No sensor").assertExists()
+        compose.onNodeWithText("GPS · Permission needed").assertDoesNotExist()
+        compose.onNodeWithText("Manage sensors").performClick()
+        scrollToText("Add a sensor to use this mode, or choose GPS only.")
+        assertEquals(listOf(SensorAction.MANAGE_SENSORS), sensorActions)
+    }
+
+    @Test
+    fun hybridWithBluetoothOffExplainsTheGpsFallback() {
+        compose.setContent {
+            VeloTheme {
+                RideSetupScreen(
+                    uiState = RideSetupUiState(
+                        selectedMode = TrackingMode.HYBRID,
+                        gpsReadiness = GpsReadiness.READY,
+                        sensorReadiness = SensorReadiness.BLUETOOTH_OFF,
+                        wheelCircumferenceMm = 2105,
+                        startBlocker = null,
+                    ),
+                    onSelectMode = {},
+                    onGpsAction = {},
+                )
+            }
+        }
+        scrollToText("Without Bluetooth, this ride uses GPS for speed and distance until the sensor connects.")
+        scrollToText("Turn on Bluetooth")
     }
 }

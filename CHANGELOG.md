@@ -4,6 +4,24 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestone 7 (Bluetooth cycling sensors, CSC)
+- `domain:calculation` `csc/`: CSC Measurement / Feature decoder with explicit errors, and wheel and crank revolution processors (uint32 / uint16 counter rollover, uint16 event-time wrap, repeated events, stop decay, plausibility limits, re-baseline after gaps and sensor resets). Speed and cadence come from in-payload event times.
+- `RideMetricsProcessor`: GPS-only, sensors-only and hybrid accounting. In hybrid, each interval is credited by exactly one source, GPS takes over when the sensor goes stale, and the sensor resumes after reconnect without double counting.
+- `core:bluetooth` (new): Bluetooth availability, CSC scanner, reference-counted connection manager, GATT link with a serialised operation queue, exponential backoff reconnect, and an opt-in `VeloCsc` capture log.
+- `core:permissions`: Bluetooth permissions (Android 12+ and legacy), enable-Bluetooth and settings intents.
+- Use cases: Bluetooth availability, scan, saved sensors, save / forget, test connection, wheel circumference.
+- `feature:sensor-management` (new): scan, test a sensor live, save, forget, wheel circumference presets and manual entry. Reached from Settings, Profile and Ride Setup.
+- Ride Setup: real Bluetooth readiness and Start for Sensors-only and Hybrid. Live dashboard: sensor status, speed source, cadence. Notification: sensor warnings.
+- Engine: sensor connections, sensor samples (≤ 1/s per device), recovery of sensor rides.
+- Foreground service type `connectedDevice` for sensor modes; manifest: `BLUETOOTH_SCAN` (`neverForLocation`), `BLUETOOTH_CONNECT`, legacy `BLUETOOTH` / `BLUETOOTH_ADMIN`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `bluetooth_le` not required.
+- Synthetic CSC notification fixtures (clearly labelled) and their generator `tools/csc-fixtures/generate_csc_fixtures.py`.
+- Tests: 99 new (294 total), all passing.
+- **Not verified with any real sensor.** No hardware compatibility is claimed.
+
+### Changed (M7)
+- `StartResult.UnsupportedMode` replaced by `NoSensor` and `BluetoothUnavailable` (D-024, supersedes D-018).
+- Settings and Profile: Sensors, Bicycle and Wheel rows are enabled.
+
 ### Added: Milestone 4 (live ride tracking)
 - `service:ride-tracking`: `RideTrackingService`, a location foreground service that keeps recording with the screen locked or in another app. Persistent silent notification (distance, elapsed time, GPS warnings, problems) with Pause / Resume / Finish actions, and a tap that opens the live dashboard. `START_STICKY` restart recovers the ride. If Android refuses the foreground start, an active ride is paused.
 - `RideSessionController` port and use cases: start, pause, resume, finish, recover, observe the live ride, observe a ride.

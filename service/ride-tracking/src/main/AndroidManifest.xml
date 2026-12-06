@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Location foreground service: keeps GPS recording with the screen off or in another app. -->
+    <!-- Foreground service: keeps GPS / sensor recording with the screen off or in another app. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Sensor-only and hybrid rides keep the BLE sensor connection in the foreground. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Required by foregroundServiceType="connectedDevice" (Android 14+). -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Required by foregroundServiceType="location" (Android 14+); foreground location only. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -14,6 +18,6 @@
         <service
             android:name=".RideTrackingService"
             android:exported="false"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location|connectedDevice" />
     </application>
 </manifest>

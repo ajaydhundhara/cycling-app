@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sensors_title">Bicycle and sensors</string>
+    <string name="sensors_back">Back</string>
+
+    <string name="sensors_bluetooth">Bluetooth</string>
+    <string name="sensors_bt_ready">Ready</string>
+    <string name="sensors_bt_off">Bluetooth is off</string>
+    <string name="sensors_bt_permission">Permission needed</string>
+    <string name="sensors_bt_unsupported">Not supported</string>
+    <string name="sensors_bt_ready_desc">VELO can find and connect to cycling speed and cadence sensors.</string>
+    <string name="sensors_bt_off_desc">Turn on Bluetooth to find and connect to sensors.</string>
+    <string name="sensors_bt_permission_desc">Allow access to nearby devices so VELO can find and connect to your sensors. Sensor data stays on this phone.</string>
+    <string name="sensors_bt_permission_legacy_desc">On this Android version, finding Bluetooth sensors requires location permission. VELO does not use scan results to locate you.</string>
+    <string name="sensors_bt_denied_desc">Permission was denied. Allow \"Nearby devices\" for VELO in app settings.</string>
+    <string name="sensors_bt_unsupported_desc">This phone has no Bluetooth Low Energy. GPS-only rides still work.</string>
+    <string name="sensors_bt_allow">Allow</string>
+    <string name="sensors_bt_open_settings">Open app settings</string>
+    <string name="sensors_bt_turn_on">Turn on Bluetooth</string>
+
+    <string name="sensors_wheel">Wheel circumference</string>
+    <string name="sensors_wheel_value">%1$d mm</string>
+    <string name="sensors_wheel_desc">Used to turn wheel revolutions into speed and distance. Changes apply to the next ride.</string>
+    <string name="sensors_wheel_edit">Edit</string>
+    <string name="sensors_wheel_dialog_title">Wheel circumference</string>
+    <string name="sensors_wheel_dialog_label">Circumference (mm)</string>
+    <string name="sensors_wheel_dialog_hint">Most accurate: mark the tyre, roll the bike one full turn with your weight on it and measure the distance. Typical values are shown below.</string>
+    <string name="sensors_wheel_dialog_error">Enter a value from %1$d to %2$d mm.</string>
+    <string name="sensors_wheel_presets">Typical values</string>
+    <string name="sensors_save">Save</string>
+    <string name="sensors_cancel">Cancel</string>
+
+    <string name="sensors_saved_title">Your sensors</string>
+    <string name="sensors_saved_empty">No sensors saved yet. Add one below to use the Sensors only or Hybrid modes.</string>
+    <string name="sensors_type_speed">Speed sensor</string>
+    <string name="sensors_type_cadence">Cadence sensor</string>
+    <string name="sensors_type_speed_cadence">Speed and cadence sensor</string>
+    <string name="sensors_type_heart_rate">Heart-rate sensor</string>
+    <string name="sensors_test">Test</string>
+    <string name="sensors_forget">Forget</string>
+    <string name="sensors_forget_title">Forget %1$s?</string>
+    <string name="sensors_forget_text">VELO will stop connecting to this sensor. Data already recorded in your rides is kept.</string>
+
+    <string name="sensors_add_title">Add a sensor</string>
+    <string name="sensors_scan">Find sensors</string>
+    <string name="sensors_scan_stop">Stop</string>
+    <string name="sensors_scanning">Searching for speed and cadence sensors. Spin the wheel or crank to wake the sensor.</string>
+    <string name="sensors_scan_empty">No new sensors found. Wake the sensor by spinning the wheel or crank, keep it close to the phone and try again.</string>
+    <string name="sensors_scan_failed">Searching failed. Try again in a moment.</string>
+    <string name="sensors_scan_throttled">Android limits how often apps can search. Wait 30 seconds and try again.</string>
+    <string name="sensors_scan_needs_bluetooth">Bluetooth must be on and allowed to search.</string>
+    <string name="sensors_unnamed">Unnamed sensor</string>
+    <string name="sensors_signal">Signal %1$d dBm</string>
+    <string name="sensors_check">Connect</string>
+    <string name="sensors_compat_note">VELO supports sensors that use the standard Bluetooth Cycling Speed and Cadence profile. Compatibility with specific sensor models has not been verified yet.</string>
+
+    <string name="sensors_preview_title">Checking %1$s</string>
+    <string name="sensors_state_disconnected">Not connected</string>
+    <string name="sensors_state_connecting">Connecting…</string>
+    <string name="sensors_state_connected">Connected</string>
+    <string name="sensors_state_reconnecting">Connection lost, retrying…</string>
+    <string name="sensors_state_waiting">Waiting for Bluetooth</string>
+    <string name="sensors_state_unsupported">Not a speed or cadence sensor</string>
+    <string name="sensors_preview_speed">Speed</string>
+    <string name="sensors_preview_cadence">Cadence</string>
+    <string name="sensors_preview_no_data">No data yet. Spin the wheel or crank.</string>
+    <string name="sensors_preview_capabilities">Reports: %1$s</string>
+    <string name="sensors_preview_unknown_capabilities">Waiting for the sensor to report what it measures…</string>
+    <string name="sensors_preview_save">Save sensor</string>
+    <string name="sensors_preview_close">Close</string>
+    <string name="sensors_unit_rpm">rpm</string>
+    <string name="sensors_dash">–</string>
+
+    <string name="sensors_message_saved">Sensor saved</string>
+    <string name="sensors_message_save_failed">The sensor could not be saved</string>
+    <string name="sensors_message_no_capability">This sensor reports neither speed nor cadence</string>
+    <string name="sensors_message_forgotten">Sensor forgotten</string>
+    <string name="sensors_message_wheel_saved">Wheel circumference saved</string>
+</resources>

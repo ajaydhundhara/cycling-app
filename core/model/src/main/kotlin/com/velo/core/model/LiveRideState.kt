@@ -38,6 +38,11 @@ data class LiveRideState(
     val isMoving: Boolean = false,
     val gpsSignal: GpsSignal = GpsSignal.OFF,
     val recoveredFromInterruption: Boolean = false,
+    /** Current cadence from a crank sensor; null when no cadence data is available. */
+    val cadenceRpm: Int? = null,
+    /** Where [currentSpeedMps] and the distance increments currently come from; null when neither is live. */
+    val speedSource: MeasurementSource? = null,
+    val sensorSignal: SensorSignal = SensorSignal.OFF,
 ) {
     companion object {
         val Idle = LiveRideState()

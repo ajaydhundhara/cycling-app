@@ -35,4 +35,16 @@
     <string name="live_open_ride_setup">Prepare a ride</string>
     <string name="live_summary_title">Ride saved</string>
     <string name="live_done">Done</string>
+    <string name="live_sensor_off">Sensor off</string>
+    <string name="live_sensor_bluetooth">Bluetooth unavailable</string>
+    <string name="live_sensor_connecting">Connecting sensor</string>
+    <string name="live_sensor_reconnecting">Sensor reconnecting</string>
+    <string name="live_sensor_no_data">No sensor data</string>
+    <string name="live_sensor_receiving">Sensor connected</string>
+    <string name="live_sensor_missing_message">No data from the speed sensor. Distance is not counted until it reconnects.</string>
+    <string name="live_speed_from_sensor">Speed from sensor</string>
+    <string name="live_speed_from_gps">Speed from GPS</string>
+    <string name="live_cadence">Cadence</string>
+    <string name="live_unit_rpm">rpm</string>
+    <string name="live_no_value">–</string>
 </resources>

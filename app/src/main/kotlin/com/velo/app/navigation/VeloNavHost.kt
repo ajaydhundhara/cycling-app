@@ -12,6 +12,8 @@ import com.velo.feature.liveride.navigation.navigateToLiveRide
 import com.velo.feature.progress.navigation.progressScreen
 import com.velo.feature.ridehistory.navigation.rideHistoryScreen
 import com.velo.feature.ridesetup.navigation.rideSetupScreen
+import com.velo.feature.sensormanagement.navigation.navigateToSensorManagement
+import com.velo.feature.sensormanagement.navigation.sensorManagementScreen
 import com.velo.feature.settings.navigation.navigateToSettings
 import com.velo.feature.settings.navigation.profileScreen
 import com.velo.feature.settings.navigation.settingsScreen
@@ -36,6 +38,7 @@ fun VeloNavHost(
         rideSetupScreen(
             onRideStarted = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
             onOpenLiveRide = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
+            onOpenSensors = { navController.navigateToSensorManagement() },
         )
         liveRideScreen(
             onDone = { onNavigateToTopLevel(TopLevelDestination.HOME) },
@@ -43,7 +46,14 @@ fun VeloNavHost(
         )
         rideHistoryScreen()
         progressScreen()
-        profileScreen(onOpenSettings = { navController.navigateToSettings() })
-        settingsScreen(onBack = { navController.popBackStack() })
+        profileScreen(
+            onOpenSettings = { navController.navigateToSettings() },
+            onOpenSensors = { navController.navigateToSensorManagement() },
+        )
+        settingsScreen(
+            onBack = { navController.popBackStack() },
+            onOpenSensors = { navController.navigateToSensorManagement() },
+        )
+        sensorManagementScreen(onBack = { navController.popBackStack() })
     }
 }

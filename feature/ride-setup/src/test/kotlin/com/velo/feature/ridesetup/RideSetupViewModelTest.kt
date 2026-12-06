@@ -7,7 +7,18 @@ import com.velo.core.model.LocationPermission
 import com.velo.core.model.StartResult
 import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
+import com.velo.core.model.BluetoothAdapterState
+import com.velo.core.model.BluetoothAvailability
+import com.velo.core.model.CscFeatures
+import com.velo.core.permissions.BluetoothPermissionResult
 import com.velo.core.permissions.LocationPermissionResult
+import com.velo.domain.repository.fake.FakeBluetoothAvailabilityProvider
+import com.velo.domain.repository.fake.FakeSensorConnectionManager
+import com.velo.domain.repository.fake.FakeSensorDeviceRepository
+import com.velo.domain.usecase.ObserveBluetoothAvailabilityUseCase
+import com.velo.domain.usecase.ObserveSavedSensorsUseCase
+import com.velo.domain.usecase.RefreshBluetoothAvailabilityUseCase
+import com.velo.domain.usecase.SaveSensorUseCase
 import com.velo.domain.repository.fake.FakeBicycleSettingsRepository
 import com.velo.domain.repository.fake.FakeLocationProvider
 import com.velo.domain.repository.fake.FakeRideSessionController
@@ -41,18 +52,27 @@ class RideSetupViewModelTest {
     private val location = FakeLocationProvider(LocationAvailability(LocationPermission.DENIED, locationServicesEnabled = true))
     private val bicycle = FakeBicycleSettingsRepository()
     private val controller = FakeRideSessionController()
+    private val bluetooth = FakeBluetoothAvailabilityProvider()
+    private val sensors = FakeSensorDeviceRepository()
+    private val connections = FakeSensorConnectionManager()
 
-    private val vm by lazy {
-        RideSetupViewModel(
-            ObserveUserPreferencesUseCase(prefs),
-            ObserveLocationAvailabilityUseCase(location),
-            ObserveBicycleSettingsUseCase(bicycle),
-            ObserveLiveRideUseCase(controller),
-            RefreshLocationAvailabilityUseCase(location),
-            UpdateDisplayPreferencesUseCase(prefs),
-            StartRideUseCase(controller),
-        )
-    }
+    private fun viewModel(rides: com.velo.domain.repository.tracking.RideSessionController = controller) = RideSetupViewModel(
+        ObserveUserPreferencesUseCase(prefs),
+        ObserveLocationAvailabilityUseCase(location),
+        ObserveBicycleSettingsUseCase(bicycle),
+        ObserveLiveRideUseCase(rides),
+        ObserveBluetoothAvailabilityUseCase(bluetooth),
+        ObserveSavedSensorsUseCase(sensors, connections),
+        RefreshBluetoothAvailabilityUseCase(bluetooth),
+        RefreshLocationAvailabilityUseCase(location),
+        UpdateDisplayPreferencesUseCase(prefs),
+        StartRideUseCase(rides),
+    )
+
+    private val vm by lazy { viewModel() }
+
+    private suspend fun saveSensor(features: CscFeatures) =
+        SaveSensorUseCase(sensors, java.time.Clock.systemUTC())("AA:${features.hashCode()}", "Sensor", features)
 
     private fun ready() {
         location.availabilityState.value = LocationAvailability(LocationPermission.PRECISE, true)
@@ -65,13 +85,77 @@ class RideSetupViewModelTest {
     }
 
     @Test
-    fun `selecting a sensor mode persists it and blocks start until M7`() = runTest {
+    fun `sensor modes need a saved sensor`() = runTest {
         ready()
         vm.selectMode(TrackingMode.HYBRID)
         assertEquals(TrackingMode.HYBRID, prefs.state.value.preferredTrackingMode)
         val state = vm.uiState.first { it.selectedMode == TrackingMode.HYBRID }
-        assertEquals(StartBlocker.MODE_NOT_AVAILABLE, state.startBlocker)
+        assertEquals(SensorReadiness.NO_SENSOR, state.sensorReadiness)
+        assertEquals(StartBlocker.NO_SENSOR, state.startBlocker)
         assertFalse(state.canStartRide)
+
+        saveSensor(CscFeatures(wheelRevolutionData = true, crankRevolutionData = true))
+        val withSensor = state()
+        assertEquals(SensorReadiness.READY, withSensor.sensorReadiness)
+        assertEquals(listOf("Sensor"), withSensor.sensorNames)
+        assertTrue(withSensor.canStartRide)
+    }
+
+    @Test
+    fun `sensors only needs a speed sensor and bluetooth but no gps`() = runTest {
+        // Location permission is missing: irrelevant for sensors only.
+        prefs.setPreferredTrackingMode(TrackingMode.SENSORS_ONLY)
+        saveSensor(CscFeatures(wheelRevolutionData = false, crankRevolutionData = true))
+        assertEquals(SensorReadiness.NO_SPEED_SENSOR, state().sensorReadiness)
+        assertEquals(StartBlocker.NO_SENSOR, state().startBlocker)
+
+        saveSensor(CscFeatures(wheelRevolutionData = true, crankRevolutionData = false))
+        bluetooth.state.value = BluetoothAvailability(BluetoothAdapterState.OFF, canConnect = true, canScan = true)
+        assertEquals(SensorReadiness.BLUETOOTH_OFF, state().sensorReadiness)
+        assertEquals(StartBlocker.BLUETOOTH_NOT_READY, state().startBlocker)
+
+        bluetooth.state.value = BluetoothAvailability(BluetoothAdapterState.ON, canConnect = false, canScan = false)
+        assertEquals(SensorReadiness.PERMISSION_REQUIRED, state().sensorReadiness)
+        vm.onBluetoothPermissionResult(BluetoothPermissionResult.PERMANENTLY_DENIED)
+        assertEquals(SensorReadiness.PERMISSION_BLOCKED, state().sensorReadiness)
+
+        bluetooth.state.value = BluetoothAvailability(BluetoothAdapterState.ON, canConnect = true, canScan = true)
+        assertTrue(state().canStartRide)
+        vm.startRide(); runCurrent()
+        assertEquals(listOf("start:SENSORS_ONLY"), controller.calls)
+    }
+
+    @Test
+    fun `hybrid can start with bluetooth off and falls back to gps`() = runTest {
+        ready()
+        prefs.setPreferredTrackingMode(TrackingMode.HYBRID)
+        saveSensor(CscFeatures(true, false))
+        bluetooth.state.value = BluetoothAvailability(BluetoothAdapterState.OFF, canConnect = true, canScan = true)
+        val state = state()
+        assertEquals(SensorReadiness.BLUETOOTH_OFF, state.sensorReadiness)
+        assertTrue("bluetooth problems are a warning in hybrid mode", state.canStartRide)
+    }
+
+    @Test
+    fun `engine refusals for sensor modes are reported`() = runTest {
+        ready()
+        prefs.setPreferredTrackingMode(TrackingMode.HYBRID)
+        saveSensor(CscFeatures(true, false))
+        controller.nextStartResult = StartResult.NoSensor
+        state()
+        vm.startRide(); runCurrent()
+        assertEquals(StartError.NO_SENSOR, vm.uiState.value.startError)
+    }
+
+    @Test
+    fun `gps only ignores bluetooth`() {
+        val off = BluetoothAvailability(BluetoothAdapterState.UNSUPPORTED, canConnect = false, canScan = false)
+        assertEquals(SensorReadiness.NOT_NEEDED, sensorReadiness(TrackingMode.GPS_ONLY, off, emptyList(), permissionBlocked = false))
+        assertEquals(null, startBlocker(TrackingMode.GPS_ONLY, GpsReadiness.READY, rideInProgress = false, sensors = SensorReadiness.NOT_NEEDED))
+        assertEquals(
+            SensorReadiness.BLUETOOTH_UNSUPPORTED,
+            sensorReadiness(TrackingMode.HYBRID, off, emptyList(), permissionBlocked = false),
+        )
     }
 
     @Test
@@ -131,11 +215,7 @@ class RideSetupViewModelTest {
         val failing = object : com.velo.domain.repository.tracking.RideSessionController by controller {
             override suspend fun start(mode: TrackingMode): StartResult = throw IllegalStateException("disk full")
         }
-        val vm2 = RideSetupViewModel(
-            ObserveUserPreferencesUseCase(prefs), ObserveLocationAvailabilityUseCase(location),
-            ObserveBicycleSettingsUseCase(bicycle), ObserveLiveRideUseCase(failing),
-            RefreshLocationAvailabilityUseCase(location), UpdateDisplayPreferencesUseCase(prefs), StartRideUseCase(failing),
-        )
+        val vm2 = viewModel(failing)
         backgroundScope.launch { vm2.uiState.collect {} }
         runCurrent()
         vm2.startRide(); runCurrent()
@@ -173,6 +253,7 @@ class RideSetupViewModelTest {
     fun `resume refreshes availability`() = runTest {
         vm.refreshAvailability()
         assertEquals(1, location.refreshCount)
+        assertEquals(1, bluetooth.refreshCount)
     }
 
     @Test

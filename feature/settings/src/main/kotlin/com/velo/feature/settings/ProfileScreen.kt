@@ -29,10 +29,11 @@ import com.velo.core.designsystem.theme.VeloTheme
 @Composable
 internal fun ProfileRoute(
     onOpenSettings: () -> Unit,
+    onOpenSensors: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state = state, onOpenSettings = onOpenSettings)
+    ProfileScreen(state = state, onOpenSettings = onOpenSettings, onOpenSensors = onOpenSensors)
 }
 
 @Composable
@@ -40,6 +41,7 @@ internal fun ProfileScreen(
     state: SettingsUiState?,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSensors: () -> Unit = {},
 ) {
     val spacing = VeloTheme.spacing
     val comingSoon = stringResource(R.string.coming_soon)
@@ -86,8 +88,18 @@ internal fun ProfileScreen(
                     icon = Icons.Outlined.Settings,
                     onClick = onOpenSettings,
                 )
-                SettingsRow(title = stringResource(R.string.profile_bicycle), supporting = comingSoon, icon = Icons.AutoMirrored.Outlined.DirectionsBike, enabled = false)
-                SettingsRow(title = stringResource(R.string.profile_sensors), supporting = comingSoon, icon = Icons.Outlined.Bluetooth, enabled = false)
+                SettingsRow(
+                    title = stringResource(R.string.profile_bicycle),
+                    supporting = stringResource(R.string.profile_bicycle_desc),
+                    icon = Icons.AutoMirrored.Outlined.DirectionsBike,
+                    onClick = onOpenSensors,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.profile_sensors),
+                    supporting = stringResource(R.string.profile_sensors_desc),
+                    icon = Icons.Outlined.Bluetooth,
+                    onClick = onOpenSensors,
+                )
                 SettingsRow(title = stringResource(R.string.profile_export), supporting = comingSoon, icon = Icons.Outlined.IosShare, enabled = false)
             }
         }

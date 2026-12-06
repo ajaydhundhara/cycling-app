@@ -3,6 +3,7 @@ package com.velo.service.ridetracking
 import com.velo.core.common.MetricFormatter
 import com.velo.core.model.GpsSignal
 import com.velo.core.model.LiveRideState
+import com.velo.core.model.SensorSignal
 import com.velo.core.model.TrackingStatus
 import com.velo.core.model.UnitSystem
 import java.util.Locale
@@ -21,6 +22,8 @@ data class RideNotificationContent(
     val gpsWarning: GpsSignal?,
     val problem: RideProblem?,
     val actions: List<RideNotificationAction>,
+    /** Sensor connection problem while recording a sensor or hybrid ride. */
+    val sensorWarning: SensorSignal? = null,
 )
 
 fun rideNotificationContent(
@@ -45,5 +48,13 @@ fun rideNotificationContent(
         gpsWarning = state.gpsSignal.takeIf { active && it in setOf(GpsSignal.ACQUIRING, GpsSignal.WEAK, GpsSignal.LOST) },
         problem = problem,
         actions = listOf(if (active) RideNotificationAction.PAUSE else RideNotificationAction.RESUME, RideNotificationAction.FINISH),
+        sensorWarning = state.sensorSignal.takeIf { active && it in SENSOR_WARNINGS },
     )
 }
+
+private val SENSOR_WARNINGS = setOf(
+    SensorSignal.BLUETOOTH_UNAVAILABLE,
+    SensorSignal.CONNECTING,
+    SensorSignal.RECONNECTING,
+    SensorSignal.NO_DATA,
+)

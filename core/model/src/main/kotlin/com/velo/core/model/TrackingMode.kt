@@ -5,9 +5,13 @@ enum class TrackingMode {
     /** Speed, distance and route from GNSS location only. */
     GPS_ONLY,
 
-    /** Speed and distance from a Bluetooth speed sensor; no route is recorded. */
+    /** Speed, distance and moving time from a Bluetooth wheel sensor; no route is recorded. */
     SENSORS_ONLY,
 
-    /** Route from GPS; speed from BLE sensor when valid, GPS speed as fallback. */
+    /** Route and elevation from GPS; speed and distance from a live wheel sensor, GPS as fallback. */
     HYBRID,
+    ;
+
+    val usesGps: Boolean get() = this != SENSORS_ONLY
+    val usesSensors: Boolean get() = this != GPS_ONLY
 }

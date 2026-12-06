@@ -87,7 +87,7 @@ After a crash the ride resumes in PAUSED. Elapsed = stored elapsed + the wall-cl
 
 The plan (M3 step 5) said Ride Preparation enables Start for GPS mode. Without the foreground service and the live-ride screen there is no way to see, pause or finish a ride, and recording would stop as soon as the app is backgrounded. Start therefore stays disabled, while Ride Preparation shows real GPS readiness and the permission flow. The engine is wired into the Hilt graph (verified by `DependencyGraphTest`) but not called from the UI.
 
-## D-018 Sensor and hybrid modes rejected by the engine until M7 — Accepted (M3)
+## D-018 Sensor and hybrid modes rejected by the engine until M7 — Superseded in M7 by D-024
 
 `start(SENSORS_ONLY | HYBRID)` returns `StartResult.UnsupportedMode` rather than silently recording GPS-only. The modes stay selectable in Ride Preparation, as before, and Start is disabled anyway (D-017).
 
@@ -110,6 +110,34 @@ The UI/UX plan proposed long-press Finish. A confirmation dialog is used instead
 ## D-023 Live dashboard scope in M4 — Accepted (M4)
 
 There is no map (no provider yet, O-1). `core:map-contract` is **not** created in M4, because the request excluded map work and there is no renderer to put behind it; it arrives with the provider decision. There is no high-contrast variant yet (planned in M8 polish). Elevation is shown in metres for both unit systems until the analytics formatters (M6). The whole live state is collected once per second; there is no per-metric state slicing yet, which can be revisited if profiling shows recomposition cost.
+
+## D-024 Sensor and hybrid modes: one source per interval — Accepted (M7), supersedes D-018
+
+`RideTrackingEngine` now delegates all accounting to `RideMetricsProcessor` (`domain:calculation`). GPS-only behaviour is unchanged: it delegates entirely to `GpsTrackProcessor`, and every M3/M4 engine test still passes unchanged. In hybrid mode each time interval is credited by exactly one source. GPS increments made while the sensor is live are held as pending and are discarded by the next sensor reading, or credited once the sensor goes stale (5 s). A sensor reading after the sensor was not live, after a reconnect (new connection epoch) or after pause/resume only sets a baseline. BLE and GPS speeds are never mixed. Sensors-only mode records no route and fabricates no coordinates. `StartResult.UnsupportedMode` is replaced by `NoSensor` and `BluetoothUnavailable`. See BLUETOOTH.md §7.
+
+## D-025 Milestones 5 and 6 skipped; M7 implemented before them — Accepted (user request)
+
+The user asked for M7 directly after M4. History & details (M5) and Analytics (M6) are **not started**. Nothing in M7 depends on them. Sensor samples are stored, but no screen reads them back yet; that belongs to ride details (M5).
+
+## D-026 Sensor capabilities are read or observed, never guessed — Accepted (M7)
+
+A saved sensor's type comes from the CSC Feature characteristic. If that cannot be read, Sensor management infers the type from the data received during the test connection, and saving waits until the type is known. Sensors-only mode needs a saved sensor that reports wheel revolutions; otherwise start returns `NoSensor`. Heart-rate sensors are not offered (D-030).
+
+## D-027 Wheel circumference is fixed for the duration of a ride — Accepted (M7)
+
+The engine reads the circumference at start (and on recovery). A change during a ride applies to the next ride. This keeps a ride's distance consistent with a single value. Re-scaling past distance retroactively would also be wrong for the part already ridden.
+
+## D-028 Reference-counted connection manager with explicit backoff — Accepted (M7), deviation from the design
+
+`AndroidSensorConnectionManager` is a singleton. Clients (ride tracking, a test connection) request address sets, and the manager connects the union. The earlier design used `autoConnect = true` for background reconnection. Instead, links use `autoConnect = false` and retry with exponential backoff (1 s up to 30 s, indefinitely while requested). This gives a visible state (`RECONNECTING`, attempt n, `WAITING_FOR_BLUETOOTH`) and avoids the platform's opaque autoConnect behaviour. The cost may be battery while a sensor is out of range for a long time, which is unmeasured (no device).
+
+## D-029 Foreground service type follows the tracking mode — Accepted (M7)
+
+GPS only → `location`; sensors only → `connectedDevice`; hybrid → `location` plus `connectedDevice` when `BLUETOOTH_CONNECT` is granted. On a sticky restart the mode is unknown until recovery, so the types are chosen from the granted permissions. The manifest declares `location|connectedDevice` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`. Android refusing `startForeground` is not exercised by Robolectric (TESTING.md).
+
+## D-030 Heart rate deferred; fixtures synthetic; opt-in capture log — Accepted (M7)
+
+M7 asked for CSC only, so the Heart Rate profile is not implemented. The decoder fixtures were requested as *recorded*, but there was no hardware. They are generated from the specification byte layout, labelled `origin: SYNTHETIC` in every file, and the generator is committed. `CscCaptureLog` (log tag `VeloCsc`, off unless enabled with `setprop`) writes notifications in fixture format so real recordings can replace or join them (BLUETOOTH.md §9). No hardware compatibility is claimed.
 
 ---
 

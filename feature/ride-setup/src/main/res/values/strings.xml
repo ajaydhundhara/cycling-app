@@ -11,7 +11,6 @@
     <string name="ride_setup_status">Status</string>
     <string name="ride_setup_gps">GPS</string>
     <string name="ride_setup_bluetooth">Bluetooth sensor</string>
-    <string name="ride_setup_not_checked">Not checked yet</string>
     <string name="ride_setup_bicycle">Bicycle</string>
     <string name="ride_setup_wheel_circumference">Wheel circumference</string>
     <string name="ride_setup_wheel_mm">%1$d mm</string>
@@ -33,8 +32,24 @@
     <string name="ride_setup_starting">Starting…</string>
     <string name="ride_setup_open_current_ride">Open current ride</string>
     <string name="ride_setup_ride_in_progress">A ride is being recorded. Finish it before starting another.</string>
-    <string name="ride_setup_mode_not_available">Bluetooth sensor modes are not available yet. Choose GPS only to record a ride.</string>
     <string name="ride_setup_gps_not_ready">Fix the GPS status above to start a ride.</string>
     <string name="ride_setup_start_location_unavailable">Location became unavailable. Check the GPS status above and try again.</string>
     <string name="ride_setup_start_failed">The ride could not be started. Please try again.</string>
+    <string name="ride_setup_sensors_not_used">Not used</string>
+    <string name="ride_setup_sensors_unsupported">Not supported</string>
+    <string name="ride_setup_sensors_none">No sensor</string>
+    <string name="ride_setup_sensors_no_speed">No speed sensor</string>
+    <string name="ride_setup_sensors_permission">Permission needed</string>
+    <string name="ride_setup_sensors_off">Bluetooth off</string>
+    <string name="ride_setup_sensors_ready">Ready</string>
+    <string name="ride_setup_sensors_unsupported_explanation">This phone has no Bluetooth Low Energy. Choose GPS only.</string>
+    <string name="ride_setup_sensors_none_explanation">Add a speed or cadence sensor to use this mode.</string>
+    <string name="ride_setup_sensors_no_speed_explanation">Sensors only needs a sensor that measures wheel speed. Your saved sensors only measure cadence.</string>
+    <string name="ride_setup_sensors_needed_explanation">Sensors only needs Bluetooth to be on and allowed.</string>
+    <string name="ride_setup_sensors_hybrid_fallback">Without Bluetooth, this ride uses GPS for speed and distance until the sensor connects.</string>
+    <string name="ride_setup_manage_sensors">Manage sensors</string>
+    <string name="ride_setup_allow_bluetooth">Allow nearby devices</string>
+    <string name="ride_setup_turn_on_bluetooth">Turn on Bluetooth</string>
+    <string name="ride_setup_no_sensor">Add a sensor to use this mode, or choose GPS only.</string>
+    <string name="ride_setup_bluetooth_not_ready">Turn on and allow Bluetooth to record with sensors only.</string>
 </resources>

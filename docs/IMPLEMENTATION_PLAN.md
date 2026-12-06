@@ -65,8 +65,18 @@ History list with filters (7/30 days/custom) · `feature:ride-details` · route 
 ### M6 Analytics
 `domain:analytics`: daily/weekly/monthly buckets (local zone, locale week start), totals, distance/moving-time averages, elevation gain, goal completion, personal records · Progress screen charts · Home weekly chart and goal progress · DST tests.
 
-### M7 Bluetooth
+### M7 Bluetooth — ✅ complete (see notes; implemented before M5/M6 at the user's request, D-025)
 `core:bluetooth`: permissions, scan, connect, GATT queue, CSC/HR decoding, rollover, reconnection · `feature:sensor-management` · sensor-only and hybrid modes in engine · tests for decoding and fallback.
+
+**M7 delivery notes.** Done: BLE permissions (12+ and legacy), CSC scanning, GATT connection with a serialised operation queue, CSC Measurement/Feature decoding, wheel and crank revolution processing with uint32/uint16 counter rollover and event-time wrap, speed and cadence, configurable wheel circumference, disconnect/reconnect with backoff, sensors-only and hybrid modes with GPS fallback and no double counting, the sensor management UI, sensor status on Ride Setup, the live dashboard and the notification, and fixture-driven decoder tests. Changes to the plan:
+- Heart rate is not implemented (D-030).
+- Reconnection uses explicit backoff instead of `autoConnect = true` (D-028).
+- The live timeout is 5 s rather than 3 s, to tolerate sensors that notify every 1–2 s.
+
+Not done:
+- **Real-sensor verification**: no hardware was available. BLUETOOTH.md §10 is the protocol.
+- **Recorded fixtures**: all fixtures are synthetic. The capture path exists (BLUETOOTH.md §9).
+- Showing stored sensor samples (cadence/speed-source charts) needs ride details (M5).
 
 ### M8 Export & release
 `core:export` GPX/CSV writers + validation tests · SAF flows (`feature:export`) · UI polish, high-contrast review · battery profiling · R8 release config + signing via `keystore.properties` (not committed) · targetSdk review (O-5) · full regression.

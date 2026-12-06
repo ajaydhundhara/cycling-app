@@ -45,4 +45,8 @@
     <string name="goal_error_nan">Enter a number</string>
     <string name="goal_error_small">Goal is too small</string>
     <string name="goal_error_large">Goal is too large</string>
+    <string name="profile_bicycle_desc">Wheel circumference</string>
+    <string name="profile_sensors_desc">Speed and cadence sensors</string>
+    <string name="settings_sensors_desc">Find, test and forget speed and cadence sensors</string>
+    <string name="settings_wheel_desc">Used for sensor speed and distance</string>
 </resources>

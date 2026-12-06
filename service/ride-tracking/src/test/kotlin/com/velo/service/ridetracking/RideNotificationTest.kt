@@ -4,7 +4,10 @@ import android.app.Application
 import android.app.Notification
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
+import android.content.pm.ServiceInfo
 import com.velo.core.model.GpsSignal
+import com.velo.core.model.SensorSignal
+import com.velo.core.model.TrackingMode
 import com.velo.core.model.LiveRideState
 import com.velo.core.model.TrackingStatus
 import com.velo.core.model.UnitSystem
@@ -83,5 +86,42 @@ class RideNotificationTest {
         assertEquals(RideTrackingService.ACTION_PAUSE, pauseIntent.action)
         assertEquals(RideTrackingService::class.java.name, pauseIntent.component!!.className)
         assertEquals(RideTrackingService.ACTION_FINISH, shadowOf(n.actions[1].actionIntent).savedIntent.action)
+    }
+
+    @Test
+    fun `sensor problems are shown only while recording`() {
+        val sensorRide = active.copy(trackingMode = TrackingMode.SENSORS_ONLY, gpsSignal = GpsSignal.OFF)
+        SensorSignal.entries.forEach { signal ->
+            val c = rideNotificationContent(sensorRide.copy(sensorSignal = signal), UnitSystem.METRIC, null)
+            val expected = signal !in setOf(SensorSignal.OFF, SensorSignal.RECEIVING)
+            assertEquals(signal.name, expected, c.sensorWarning == signal)
+            assertNull("GPS is not used in sensor-only mode", c.gpsWarning)
+        }
+        val paused = sensorRide.copy(status = TrackingStatus.PAUSED, sensorSignal = SensorSignal.RECONNECTING)
+        assertNull(rideNotificationContent(paused, UnitSystem.METRIC, null).sensorWarning)
+
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val n = RideNotifications(app).build(
+            rideNotificationContent(sensorRide.copy(sensorSignal = SensorSignal.RECONNECTING), UnitSystem.METRIC, null, Locale.US),
+        )
+        assertTrue(n.extras.getCharSequence(NotificationCompat.EXTRA_TEXT).toString().endsWith("Sensor disconnected, reconnecting"))
+    }
+
+    @Test
+    fun `foreground service types follow the tracking mode and permissions`() {
+        val location = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        fun types(mode: TrackingMode?, loc: Boolean = true, bt: Boolean = true, sdk: Int = 36) =
+            RideTrackingService.foregroundServiceTypes(mode, sdk, loc, bt)
+        assertEquals(location, types(TrackingMode.GPS_ONLY))
+        assertEquals(device, types(TrackingMode.SENSORS_ONLY))
+        assertEquals(location or device, types(TrackingMode.HYBRID))
+        assertEquals("hybrid without Bluetooth permission still records GPS", location, types(TrackingMode.HYBRID, bt = false))
+        assertNull(types(TrackingMode.GPS_ONLY, loc = false))
+        assertNull(types(TrackingMode.SENSORS_ONLY, bt = false))
+        assertEquals("sticky restart: from permissions", location or device, types(null))
+        assertEquals(device, types(null, loc = false))
+        assertNull(types(null, loc = false, bt = false))
+        assertEquals("before Android 10 no types are passed", 0, types(TrackingMode.SENSORS_ONLY, sdk = 28))
     }
 }

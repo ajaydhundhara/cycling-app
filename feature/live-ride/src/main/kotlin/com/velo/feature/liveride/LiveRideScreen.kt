@@ -2,7 +2,10 @@ package com.velo.feature.liveride
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -11,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsBike
+import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material.icons.outlined.GpsFixed
 import androidx.compose.material.icons.outlined.Pause
@@ -49,9 +53,11 @@ import com.velo.core.designsystem.component.VeloCard
 import com.velo.core.designsystem.component.VeloPrimaryButton
 import com.velo.core.designsystem.theme.VeloTheme
 import com.velo.core.model.GpsSignal
+import com.velo.core.model.MeasurementSource
+import com.velo.core.model.SensorSignal
+import com.velo.core.model.TrackingMode
 import com.velo.core.model.LiveRideState
 import com.velo.core.model.RideSession
-import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
 import com.velo.core.model.UnitSystem
 import java.time.Instant
@@ -109,6 +115,7 @@ internal fun LiveRideScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RidingDashboard(
     state: LiveRideUiState.Riding,
@@ -130,7 +137,7 @@ private fun RidingDashboard(
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             StatusPill(
                 text = stringResource(
                     when {
@@ -142,18 +149,30 @@ private fun RidingDashboard(
                 level = if (active) StatusLevel.OK else StatusLevel.WARNING,
                 icon = if (active) Icons.Outlined.FiberManualRecord else Icons.Outlined.Pause,
             )
-            StatusPill(
-                text = stringResource(ride.gpsSignal.label()),
-                level = ride.gpsSignal.level(),
-                icon = Icons.Outlined.GpsFixed,
-            )
+            if (ride.trackingMode?.usesGps != false) {
+                StatusPill(
+                    text = stringResource(ride.gpsSignal.label()),
+                    level = ride.gpsSignal.level(),
+                    icon = Icons.Outlined.GpsFixed,
+                )
+            }
+            if (ride.trackingMode?.usesSensors == true && active) {
+                StatusPill(
+                    text = stringResource(ride.sensorSignal.label()),
+                    level = ride.sensorSignal.level(),
+                    icon = Icons.Outlined.Bluetooth,
+                )
+            }
         }
 
         if (!active && ride.recoveredFromInterruption) {
             Notice(stringResource(R.string.live_recovered_title), stringResource(R.string.live_recovered_message))
         }
-        if (active && ride.gpsSignal == GpsSignal.LOST) {
+        if (active && ride.gpsSignal == GpsSignal.LOST && ride.speedSource != MeasurementSource.BLUETOOTH_SENSOR) {
             Notice(null, stringResource(R.string.live_gps_lost_message))
+        }
+        if (active && ride.trackingMode == TrackingMode.SENSORS_ONLY && ride.sensorSignal != SensorSignal.RECEIVING) {
+            Notice(null, stringResource(R.string.live_sensor_missing_message))
         }
         state.message?.let { Notice(null, stringResource(it.label())) }
 
@@ -170,6 +189,16 @@ private fun RidingDashboard(
                 valueStyle = VeloTheme.metricTypography.hero,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
+            // In hybrid mode the rider should know which source the speed currently comes from.
+            if (active && ride.trackingMode == TrackingMode.HYBRID) {
+                ride.speedSource?.let { source ->
+                    Text(
+                        stringResource(if (source == MeasurementSource.BLUETOOTH_SENSOR) R.string.live_speed_from_sensor else R.string.live_speed_from_gps),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = VeloTheme.colors.textSecondary,
+                    )
+                }
+            }
         }
 
         val distance = MetricFormatter.distance(ride.distanceMeters, units)
@@ -182,8 +211,12 @@ private fun RidingDashboard(
                 Triple(stringResource(R.string.live_elapsed_time), MetricFormatter.duration(ride.elapsedDurationMillis), null),
                 Triple(stringResource(R.string.live_average_speed), avg.value, avg.unit),
                 Triple(stringResource(R.string.live_max_speed), max.value, max.unit),
-                elevationTile(ride.elevationGainMeters),
-            ),
+                if (ride.trackingMode == TrackingMode.SENSORS_ONLY) {
+                    cadenceTile(ride.cadenceRpm, active)
+                } else {
+                    elevationTile(ride.elevationGainMeters)
+                },
+            ) + if (ride.trackingMode == TrackingMode.HYBRID) listOf(cadenceTile(ride.cadenceRpm, active)) else emptyList(),
         )
 
         MapPlaceholder(message = stringResource(R.string.live_map_unavailable), height = 120.dp)
@@ -257,6 +290,14 @@ private fun elevationTile(meters: Double): Triple<String, String, String?> {
     return Triple(stringResource(R.string.live_elevation_gain), "%.0f".format(meters.coerceAtLeast(0.0)), stringResource(R.string.live_unit_meters))
 }
 
+/** Cadence, or a dash when no crank data is arriving (never a fake zero). */
+@Composable
+private fun cadenceTile(rpm: Int?, active: Boolean): Triple<String, String, String?> = Triple(
+    stringResource(R.string.live_cadence),
+    rpm?.takeIf { active }?.toString() ?: stringResource(R.string.live_no_value),
+    stringResource(R.string.live_unit_rpm),
+)
+
 @Composable
 private fun MetricGrid(tiles: List<Triple<String, String, String?>>) {
     VeloCard(Modifier.fillMaxWidth()) {
@@ -265,6 +306,7 @@ private fun MetricGrid(tiles: List<Triple<String, String, String?>>) {
                 row.forEach { (label, value, unit) ->
                     MetricTile(label = label, value = value, unit = unit, modifier = Modifier.weight(1f))
                 }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -289,6 +331,21 @@ private fun GpsSignal.label() = when (this) {
 private fun GpsSignal.level() = when (this) {
     GpsSignal.GOOD -> StatusLevel.OK
     GpsSignal.OFF -> StatusLevel.UNAVAILABLE
+    else -> StatusLevel.WARNING
+}
+
+private fun SensorSignal.label() = when (this) {
+    SensorSignal.OFF -> R.string.live_sensor_off
+    SensorSignal.BLUETOOTH_UNAVAILABLE -> R.string.live_sensor_bluetooth
+    SensorSignal.CONNECTING -> R.string.live_sensor_connecting
+    SensorSignal.RECONNECTING -> R.string.live_sensor_reconnecting
+    SensorSignal.NO_DATA -> R.string.live_sensor_no_data
+    SensorSignal.RECEIVING -> R.string.live_sensor_receiving
+}
+
+private fun SensorSignal.level() = when (this) {
+    SensorSignal.RECEIVING -> StatusLevel.OK
+    SensorSignal.OFF -> StatusLevel.UNAVAILABLE
     else -> StatusLevel.WARNING
 }
 

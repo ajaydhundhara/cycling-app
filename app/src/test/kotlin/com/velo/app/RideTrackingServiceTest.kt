@@ -71,7 +71,12 @@ class RideTrackingServiceTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val notificationManager get() = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    @Before fun inject() = hiltRule.inject()
+    @Before fun inject() {
+        // The fake provider reports location as granted; the platform must agree, because the
+        // service only requests the location foreground type when the permission is held.
+        shadowOf(app).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        hiltRule.inject()
+    }
 
     private fun startedServiceIntent() = shadowOf(app).nextStartedService
 

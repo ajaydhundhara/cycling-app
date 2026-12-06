@@ -8,6 +8,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.velo.core.model.GpsSignal
+import com.velo.core.model.SensorSignal
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,6 +32,7 @@ class RideNotifications @Inject constructor(
         val detail = listOfNotNull(
             content.metrics,
             content.gpsWarning?.let { context.getString(it.label()) },
+            content.sensorWarning?.let { context.getString(it.label()) },
         ).joinToString(" · ")
         val problem = content.problem?.let { context.getString(it.label()) }
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -77,6 +79,13 @@ class RideNotifications @Inject constructor(
         GpsSignal.ACQUIRING -> R.string.ride_notification_gps_acquiring
         GpsSignal.WEAK -> R.string.ride_notification_gps_weak
         else -> R.string.ride_notification_gps_lost
+    }
+
+    private fun SensorSignal.label() = when (this) {
+        SensorSignal.BLUETOOTH_UNAVAILABLE -> R.string.ride_notification_sensor_bluetooth
+        SensorSignal.RECONNECTING -> R.string.ride_notification_sensor_reconnecting
+        SensorSignal.NO_DATA -> R.string.ride_notification_sensor_no_data
+        else -> R.string.ride_notification_sensor_connecting
     }
 
     private fun RideProblem.label() = when (this) {

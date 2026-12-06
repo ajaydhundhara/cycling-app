@@ -35,6 +35,7 @@ include(":core:database")
 include(":core:location")
 include(":core:permissions")
 include(":core:tracking")
+include(":core:bluetooth")
 
 include(":service:ride-tracking")
 
@@ -48,3 +49,4 @@ include(":feature:live-ride")
 include(":feature:ride-history")
 include(":feature:progress")
 include(":feature:settings")
+include(":feature:sensor-management")

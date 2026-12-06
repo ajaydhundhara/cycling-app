@@ -51,6 +51,7 @@ import com.velo.domain.usecase.GoalPeriod
 @Composable
 internal fun SettingsRoute(
     onBack: () -> Unit,
+    onOpenSensors: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,6 +59,7 @@ internal fun SettingsRoute(
         state = state,
         onBack = onBack,
         actions = SettingsActions(
+            onOpenSensors = onOpenSensors,
             onThemeChange = viewModel::setTheme,
             onUnitSystemChange = viewModel::setUnitSystem,
             onKeepScreenAwakeChange = viewModel::setKeepScreenAwake,
@@ -77,6 +79,7 @@ internal data class SettingsActions(
     val onGoalInputChange: (String) -> Unit = {},
     val onSaveGoal: () -> Unit = {},
     val onDismissGoal: () -> Unit = {},
+    val onOpenSensors: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,8 +188,18 @@ private fun SettingsContent(state: SettingsUiState, actions: SettingsActions, mo
                     onCheckedChange = actions.onKeepScreenAwakeChange,
                 )
                 SettingsRow(title = stringResource(R.string.settings_gps), supporting = comingSoon, icon = Icons.Outlined.GpsFixed, enabled = false)
-                SettingsRow(title = stringResource(R.string.settings_sensors), supporting = comingSoon, icon = Icons.Outlined.Bluetooth, enabled = false)
-                SettingsRow(title = stringResource(R.string.settings_wheel), supporting = comingSoon, icon = Icons.Outlined.Straighten, enabled = false)
+                SettingsRow(
+                    title = stringResource(R.string.settings_sensors),
+                    supporting = stringResource(R.string.settings_sensors_desc),
+                    icon = Icons.Outlined.Bluetooth,
+                    onClick = actions.onOpenSensors,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.settings_wheel),
+                    supporting = stringResource(R.string.settings_wheel_desc),
+                    icon = Icons.Outlined.Straighten,
+                    onClick = actions.onOpenSensors,
+                )
             }
         }
         item {

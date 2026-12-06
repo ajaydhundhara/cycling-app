@@ -45,7 +45,10 @@ import com.velo.core.designsystem.component.VeloCard
 import com.velo.core.designsystem.component.VeloPrimaryButton
 import com.velo.core.designsystem.theme.VeloTheme
 import com.velo.core.model.TrackingMode
+import com.velo.core.permissions.BluetoothPermissionPurpose
 import com.velo.core.permissions.openAppSettings
+import com.velo.core.permissions.rememberBluetoothPermissionRequest
+import com.velo.core.permissions.requestBluetoothEnable
 import com.velo.core.permissions.openLocationSettings
 import com.velo.core.permissions.rememberNotificationPermissionRequest
 import com.velo.core.permissions.rememberLocationPermissionRequest
@@ -54,11 +57,13 @@ import com.velo.core.permissions.rememberLocationPermissionRequest
 internal fun RideSetupRoute(
     onRideStarted: () -> Unit,
     onOpenLiveRide: () -> Unit,
+    onOpenSensors: () -> Unit,
     viewModel: RideSetupViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionRequest = rememberLocationPermissionRequest(viewModel::onPermissionResult)
+    val bluetoothRequest = rememberBluetoothPermissionRequest(BluetoothPermissionPurpose.CONNECT, viewModel::onBluetoothPermissionResult)
     // The ride notification needs this on Android 13+; the ride starts whatever the answer.
     val notificationRequest = rememberNotificationPermissionRequest { viewModel.startRide() }
     LaunchedEffect(uiState.openLiveRide) {
@@ -83,7 +88,26 @@ internal fun RideSetupRoute(
                 GpsAction.OPEN_LOCATION_SETTINGS -> context.openLocationSettings()
             }
         },
+        onSensorAction = { action ->
+            when (action) {
+                SensorAction.MANAGE_SENSORS -> onOpenSensors()
+                SensorAction.REQUEST_PERMISSION -> bluetoothRequest.request()
+                SensorAction.OPEN_APP_SETTINGS -> context.openAppSettings()
+                SensorAction.TURN_ON_BLUETOOTH -> context.requestBluetoothEnable()
+            }
+        },
     )
+}
+
+/** The fix the rider can apply for the current [SensorReadiness]. */
+internal enum class SensorAction { MANAGE_SENSORS, REQUEST_PERMISSION, OPEN_APP_SETTINGS, TURN_ON_BLUETOOTH }
+
+internal fun SensorReadiness.action(): SensorAction? = when (this) {
+    SensorReadiness.NO_SENSOR, SensorReadiness.NO_SPEED_SENSOR, SensorReadiness.READY -> SensorAction.MANAGE_SENSORS
+    SensorReadiness.PERMISSION_REQUIRED -> SensorAction.REQUEST_PERMISSION
+    SensorReadiness.PERMISSION_BLOCKED -> SensorAction.OPEN_APP_SETTINGS
+    SensorReadiness.BLUETOOTH_OFF -> SensorAction.TURN_ON_BLUETOOTH
+    SensorReadiness.NOT_NEEDED, SensorReadiness.BLUETOOTH_UNSUPPORTED -> null
 }
 
 /** The fix the rider can apply for the current [GpsReadiness]. */
@@ -102,6 +126,7 @@ internal fun RideSetupScreen(
     onSelectMode: (TrackingMode) -> Unit,
     onGpsAction: (GpsAction) -> Unit,
     modifier: Modifier = Modifier,
+    onSensorAction: (SensorAction) -> Unit = {},
     onStartRide: () -> Unit = {},
     onOpenLiveRide: () -> Unit = {},
 ) {
@@ -134,17 +159,17 @@ internal fun RideSetupScreen(
         item {
             VeloCard(Modifier.fillMaxWidth()) {
                 SectionHeader(stringResource(R.string.ride_setup_status))
-                Row(
-                    Modifier.padding(top = spacing.md),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                ) {
-                    StatusPill(
-                        text = "${stringResource(R.string.ride_setup_gps)} · ${stringResource(uiState.gpsReadiness.label())}",
-                        level = uiState.gpsReadiness.level(),
-                        icon = Icons.Outlined.GpsFixed,
-                    )
+                val usesGps = uiState.selectedMode.usesGps
+                if (usesGps) {
+                    Row(Modifier.padding(top = spacing.md)) {
+                        StatusPill(
+                            text = "${stringResource(R.string.ride_setup_gps)} · ${stringResource(uiState.gpsReadiness.label())}",
+                            level = uiState.gpsReadiness.level(),
+                            icon = Icons.Outlined.GpsFixed,
+                        )
+                    }
                 }
-                uiState.gpsReadiness.explanation()?.let { explanation ->
+                uiState.gpsReadiness.explanation()?.takeIf { usesGps }?.let { explanation ->
                     Text(
                         stringResource(explanation),
                         style = MaterialTheme.typography.bodySmall,
@@ -152,17 +177,39 @@ internal fun RideSetupScreen(
                         modifier = Modifier.padding(top = spacing.sm),
                     )
                 }
-                uiState.gpsReadiness.action()?.let { action ->
+                uiState.gpsReadiness.action()?.takeIf { usesGps }?.let { action ->
                     OutlinedButton(onClick = { onGpsAction(action) }, modifier = Modifier.padding(top = spacing.sm)) {
                         Text(stringResource(action.label()))
                     }
                 }
+                val sensors = uiState.sensorReadiness
                 Row(Modifier.padding(top = spacing.sm)) {
                     StatusPill(
-                        text = "${stringResource(R.string.ride_setup_bluetooth)} · ${stringResource(R.string.ride_setup_not_checked)}",
-                        level = StatusLevel.UNAVAILABLE,
+                        text = "${stringResource(R.string.ride_setup_bluetooth)} · ${stringResource(sensors.label())}",
+                        level = sensors.level(),
                         icon = Icons.Outlined.Bluetooth,
                     )
+                }
+                sensors.explanation(uiState.selectedMode)?.let { explanation ->
+                    Text(
+                        stringResource(explanation),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VeloTheme.colors.textSecondary,
+                        modifier = Modifier.padding(top = spacing.sm),
+                    )
+                }
+                if (sensors == SensorReadiness.READY && uiState.sensorNames.isNotEmpty()) {
+                    Text(
+                        uiState.sensorNames.joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VeloTheme.colors.textSecondary,
+                        modifier = Modifier.padding(top = spacing.sm),
+                    )
+                }
+                sensors.action()?.let { action ->
+                    OutlinedButton(onClick = { onSensorAction(action) }, modifier = Modifier.padding(top = spacing.sm)) {
+                        Text(stringResource(action.label()))
+                    }
                 }
             }
         }
@@ -174,7 +221,7 @@ internal fun RideSetupScreen(
                     icon = Icons.AutoMirrored.Outlined.DirectionsBike,
                     value = uiState.wheelCircumferenceMm?.let { stringResource(R.string.ride_setup_wheel_mm, it) }
                         ?: stringResource(R.string.ride_setup_loading),
-                    enabled = false,
+                    onClick = { onSensorAction(SensorAction.MANAGE_SENSORS) },
                 )
             }
         }
@@ -209,13 +256,15 @@ internal fun RideSetupScreen(
 
 private fun StartBlocker.message() = when (this) {
     StartBlocker.RIDE_IN_PROGRESS -> R.string.ride_setup_ride_in_progress
-    StartBlocker.MODE_NOT_AVAILABLE -> R.string.ride_setup_mode_not_available
     StartBlocker.GPS_NOT_READY -> R.string.ride_setup_gps_not_ready
+    StartBlocker.NO_SENSOR -> R.string.ride_setup_no_sensor
+    StartBlocker.BLUETOOTH_NOT_READY -> R.string.ride_setup_bluetooth_not_ready
 }
 
 private fun StartError.message() = when (this) {
     StartError.LOCATION_UNAVAILABLE -> R.string.ride_setup_start_location_unavailable
-    StartError.MODE_NOT_AVAILABLE -> R.string.ride_setup_mode_not_available
+    StartError.NO_SENSOR -> R.string.ride_setup_no_sensor
+    StartError.BLUETOOTH_UNAVAILABLE -> R.string.ride_setup_bluetooth_not_ready
     StartError.FAILED -> R.string.ride_setup_start_failed
 }
 
@@ -239,6 +288,38 @@ private fun GpsReadiness.explanation() = when (this) {
     GpsReadiness.PRECISE_LOCATION_REQUIRED -> R.string.ride_setup_gps_precise_explanation
     GpsReadiness.LOCATION_OFF -> R.string.ride_setup_gps_location_off_explanation
     GpsReadiness.CHECKING, GpsReadiness.READY -> null
+}
+
+private fun SensorReadiness.label() = when (this) {
+    SensorReadiness.NOT_NEEDED -> R.string.ride_setup_sensors_not_used
+    SensorReadiness.BLUETOOTH_UNSUPPORTED -> R.string.ride_setup_sensors_unsupported
+    SensorReadiness.NO_SENSOR -> R.string.ride_setup_sensors_none
+    SensorReadiness.NO_SPEED_SENSOR -> R.string.ride_setup_sensors_no_speed
+    SensorReadiness.PERMISSION_REQUIRED, SensorReadiness.PERMISSION_BLOCKED -> R.string.ride_setup_sensors_permission
+    SensorReadiness.BLUETOOTH_OFF -> R.string.ride_setup_sensors_off
+    SensorReadiness.READY -> R.string.ride_setup_sensors_ready
+}
+
+private fun SensorReadiness.level() = when {
+    this == SensorReadiness.READY -> StatusLevel.OK
+    this == SensorReadiness.NOT_NEEDED -> StatusLevel.UNAVAILABLE
+    else -> StatusLevel.WARNING
+}
+
+private fun SensorReadiness.explanation(mode: TrackingMode) = when (this) {
+    SensorReadiness.NOT_NEEDED, SensorReadiness.READY -> null
+    SensorReadiness.BLUETOOTH_UNSUPPORTED -> R.string.ride_setup_sensors_unsupported_explanation
+    SensorReadiness.NO_SENSOR -> R.string.ride_setup_sensors_none_explanation
+    SensorReadiness.NO_SPEED_SENSOR -> R.string.ride_setup_sensors_no_speed_explanation
+    SensorReadiness.PERMISSION_REQUIRED, SensorReadiness.PERMISSION_BLOCKED, SensorReadiness.BLUETOOTH_OFF ->
+        if (mode == TrackingMode.HYBRID) R.string.ride_setup_sensors_hybrid_fallback else R.string.ride_setup_sensors_needed_explanation
+}
+
+private fun SensorAction.label() = when (this) {
+    SensorAction.MANAGE_SENSORS -> R.string.ride_setup_manage_sensors
+    SensorAction.REQUEST_PERMISSION -> R.string.ride_setup_allow_bluetooth
+    SensorAction.OPEN_APP_SETTINGS -> R.string.ride_setup_open_app_settings
+    SensorAction.TURN_ON_BLUETOOTH -> R.string.ride_setup_turn_on_bluetooth
 }
 
 private fun GpsAction.label() = when (this) {

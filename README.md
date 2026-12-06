@@ -4,7 +4,7 @@
 
 VELO is an offline-first personal cycling fitness app for Android. It records rides with GPS and/or Bluetooth cycling sensors, keeps a local history, and turns that history into progress analytics. No account, no backend, no network required.
 
-> **Status:** Milestones 1–4 are complete and build-verified: you can record a GPS ride with a live dashboard, a persistent notification with Pause/Resume/Finish, and recovery after the app is killed. Debug and release builds pass, 195 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device yet**, including recording with the screen locked or in another app. See [TASK_STATUS.md](TASK_STATUS.md).
+> **Status:** Milestones 1–4 and 7 are complete and build-verified: you can record a GPS ride with a live dashboard, a persistent notification with Pause/Resume/Finish, and recovery after the app is killed. Bluetooth Cycling Speed and Cadence sensors can be scanned, tested, saved and used for sensors-only or hybrid (sensor + GPS fallback) rides. Milestones 5 (history) and 6 (analytics) were skipped at the user's request and are not started. Debug and release builds pass, 294 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device or with any real sensor yet**: no sensor model is claimed compatible. See [TASK_STATUS.md](TASK_STATUS.md).
 
 ## What works today
 
@@ -75,7 +75,7 @@ feature/*               Screens + ViewModels: home, ride-setup, ride-history, pr
 docs/                   Product and technical documentation
 ```
 
-Further modules (bluetooth, export, map-contract, ride-details, sensor-management) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Further modules (export, map-contract, ride-details) are added in the milestone that needs them. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Documentation
 

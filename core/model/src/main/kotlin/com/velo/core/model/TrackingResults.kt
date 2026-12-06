@@ -6,8 +6,11 @@ sealed interface StartResult {
     data class Started(val rideId: UUID) : StartResult
     data class InvalidState(val current: TrackingStatus) : StartResult
 
-    /** Mode not available yet (Bluetooth modes arrive in Milestone 7). */
-    data object UnsupportedMode : StartResult
+    /** The mode needs a saved sensor (sensor-only: one that reports wheel revolutions). */
+    data object NoSensor : StartResult
+
+    /** Sensor-only mode needs Bluetooth on and the connect permission. */
+    data class BluetoothUnavailable(val availability: BluetoothAvailability) : StartResult
     data class LocationUnavailable(val reason: String) : StartResult
 }
 
