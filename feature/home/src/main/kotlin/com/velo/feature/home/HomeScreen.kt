@@ -58,7 +58,7 @@ import java.util.Locale
 internal fun HomeRoute(
     onStartRide: () -> Unit,
     onEditGoals: () -> Unit,
-    onOpenRide: (String) -> Unit,
+    onOpenRide: ((String) -> Unit)?,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,7 +70,7 @@ internal fun HomeScreen(
     uiState: HomeUiState,
     onStartRide: () -> Unit,
     onEditGoals: () -> Unit,
-    onOpenRide: (String) -> Unit,
+    onOpenRide: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     when (uiState) {
@@ -86,7 +86,7 @@ private fun HomeContent(
     state: HomeUiState.Ready,
     onStartRide: () -> Unit,
     onEditGoals: () -> Unit,
-    onOpenRide: (String) -> Unit,
+    onOpenRide: ((String) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = VeloTheme.spacing
@@ -115,7 +115,7 @@ private fun HomeContent(
                 MapPlaceholder(message = stringResource(R.string.home_route_preview_unavailable), height = 120.dp)
             }
             items(state.recentRides, key = { it.id }) { ride ->
-                RecentRideCard(ride, state.unitSystem, locale, onClick = { onOpenRide(ride.id) })
+                RecentRideCard(ride, state.unitSystem, locale, onClick = onOpenRide?.let { open -> { open(ride.id) } })
             }
         }
         item(key = "start") {
@@ -165,7 +165,7 @@ private fun TodayCard(today: TodayStats?, unitSystem: UnitSystem, locale: Locale
         }
         val spacing = VeloTheme.spacing
         val distance = MetricFormatter.distance(today.distanceMeters, unitSystem, locale)
-        val speed = MetricFormatter.speed(today.averageSpeedMps, unitSystem, locale)
+        val speed = today.averageSpeedMps?.let { MetricFormatter.speed(it, unitSystem, locale) }
         MetricTile(
             label = stringResource(R.string.home_metric_distance),
             value = distance.value,
@@ -174,7 +174,7 @@ private fun TodayCard(today: TodayStats?, unitSystem: UnitSystem, locale: Locale
             modifier = Modifier.padding(top = spacing.md),
         )
         Row(Modifier.fillMaxWidth().padding(top = spacing.lg), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-            MetricTile(stringResource(R.string.home_metric_avg_speed), speed.value, speed.unit, Modifier.weight(1f), VeloTheme.metricTypography.small)
+            MetricTile(stringResource(R.string.home_metric_avg_speed), speed?.value ?: NO_VALUE, speed?.unit, Modifier.weight(1f), VeloTheme.metricTypography.small)
             MetricTile(stringResource(R.string.home_metric_moving_time), MetricFormatter.duration(today.movingDurationMillis), null, Modifier.weight(1f), VeloTheme.metricTypography.small)
             MetricTile(stringResource(R.string.home_metric_rides), today.rideCount.toString(), null, Modifier.weight(0.6f), VeloTheme.metricTypography.small)
         }
@@ -228,7 +228,7 @@ private fun WeeklyCard(state: HomeUiState.Ready, locale: Locale) {
 }
 
 @Composable
-private fun RecentRideCard(ride: RecentRide, unitSystem: UnitSystem, locale: Locale, onClick: () -> Unit) {
+private fun RecentRideCard(ride: RecentRide, unitSystem: UnitSystem, locale: Locale, onClick: (() -> Unit)?) {
     val spacing = VeloTheme.spacing
     val when_ = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .withLocale(locale)
@@ -242,16 +242,19 @@ private fun RecentRideCard(ride: RecentRide, unitSystem: UnitSystem, locale: Loc
         },
     )
     val distance = MetricFormatter.distance(ride.distanceMeters, unitSystem, locale)
-    val speed = MetricFormatter.speed(ride.averageSpeedMps, unitSystem, locale)
+    val speed = ride.averageSpeedMps?.let { MetricFormatter.speed(it, unitSystem, locale) }
     VeloCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Text("$when_ · $mode", style = MaterialTheme.typography.labelMedium, color = VeloTheme.colors.textSecondary)
         Row(Modifier.fillMaxWidth().padding(top = spacing.sm), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             MetricTile(stringResource(R.string.home_metric_distance), distance.value, distance.unit, Modifier.weight(1f), VeloTheme.metricTypography.small)
             MetricTile(stringResource(R.string.home_metric_moving_time), MetricFormatter.duration(ride.movingDurationMillis), null, Modifier.weight(1f), VeloTheme.metricTypography.small)
-            MetricTile(stringResource(R.string.home_metric_avg_speed), speed.value, speed.unit, Modifier.weight(1f), VeloTheme.metricTypography.small)
+            MetricTile(stringResource(R.string.home_metric_avg_speed), speed?.value ?: NO_VALUE, speed?.unit, Modifier.weight(1f), VeloTheme.metricTypography.small)
         }
     }
 }
+
+/** Shown instead of a number when there is no value (never a fabricated 0). */
+private const val NO_VALUE = "–"
 
 // ---- Previews (sample data is used only here and in tests) ----
 

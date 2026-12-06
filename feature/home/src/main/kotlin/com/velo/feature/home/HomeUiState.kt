@@ -11,7 +11,8 @@ import java.time.LocalDate
 data class TodayStats(
     val distanceMeters: Double,
     val movingDurationMillis: Long,
-    val averageSpeedMps: Double,
+    /** Weighted (distance ÷ moving time); null without moving time. */
+    val averageSpeedMps: Double?,
     val rideCount: Int,
 )
 
@@ -22,16 +23,14 @@ data class RecentRide(
     val startedAt: Instant,
     val distanceMeters: Double,
     val movingDurationMillis: Long,
-    val averageSpeedMps: Double,
+    val averageSpeedMps: Double?,
     val trackingMode: TrackingMode,
 )
 
 /**
- * Home dashboard state.
- *
- * Ride-derived fields ([today], [weeklyDistance], [recentRides]) are filled from Room
- * starting in Milestone 2. Until then they stay empty and the screen renders empty
- * states; sample values are used only in previews and tests.
+ * Home dashboard state. Ride-derived fields come from saved rides (completed and interrupted);
+ * without rides they stay empty and the screen renders empty states. Sample values are used
+ * only in previews and tests.
  */
 sealed interface HomeUiState {
     data object Loading : HomeUiState

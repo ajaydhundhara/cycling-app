@@ -13,12 +13,12 @@ data object HomeDestination
 fun NavController.navigateToHome(navOptions: NavOptions? = null) = navigate(HomeDestination, navOptions)
 
 /**
- * @param onOpenRide called with a ride id; wired to Ride Details in Milestone 5.
+ * @param onOpenRide called with a ride id; null keeps recent rides non-clickable until Ride Details (Milestone 5) exists.
  */
 fun NavGraphBuilder.homeScreen(
     onStartRide: () -> Unit,
     onEditGoals: () -> Unit,
-    onOpenRide: (String) -> Unit,
+    onOpenRide: ((String) -> Unit)? = null,
 ) {
     composable<HomeDestination> {
         HomeRoute(onStartRide = onStartRide, onEditGoals = onEditGoals, onOpenRide = onOpenRide)

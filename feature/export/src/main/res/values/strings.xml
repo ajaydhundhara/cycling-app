@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_title">Export data</string>
+    <string name="export_back">Back</string>
+    <string name="export_intro">Files are written where you choose with Android\'s file picker. VELO needs no storage permission and keeps no copy.</string>
+
+    <string name="export_format">Format</string>
+    <string name="export_format_gpx">GPX route</string>
+    <string name="export_format_gpx_desc">GPX 1.1 with every recorded GPS point. Opens in mapping and training apps.</string>
+    <string name="export_format_summary">Ride summary (CSV)</string>
+    <string name="export_format_summary_desc">One row per ride: times, distance, moving time, speeds, elevation gain.</string>
+    <string name="export_format_points">Track points (CSV)</string>
+    <string name="export_format_points_desc">One row per GPS point: time, position, altitude, speed, accuracy.</string>
+
+    <string name="export_scope">Rides</string>
+    <string name="export_scope_all">All rides</string>
+    <string name="export_scope_range">Date range</string>
+    <string name="export_scope_ride">One ride</string>
+    <string name="export_choose_dates">Choose dates</string>
+    <string name="export_range_value">%1$s – %2$s</string>
+    <string name="export_range_hint">Rides that started on these days in your current time zone.</string>
+    <string name="export_choose_ride">Choose a ride below.</string>
+    <string name="export_no_rides_saved">No finished rides yet.</string>
+    <string name="export_ride_item">%1$s · %2$s %3$s</string>
+    <string name="export_ride_no_route">no GPS route</string>
+    <string name="export_ride_interrupted">interrupted</string>
+
+    <plurals name="export_plan_rides">
+        <item quantity="one">%d ride</item>
+        <item quantity="other">%d rides</item>
+    </plurals>
+    <plurals name="export_plan_points">
+        <item quantity="one">%d GPS point</item>
+        <item quantity="other">%d GPS points</item>
+    </plurals>
+    <plurals name="export_plan_without_route">
+        <item quantity="one">%d ride has no GPS route (sensor-only) and is left out.</item>
+        <item quantity="other">%d rides have no GPS route (sensor-only) and are left out.</item>
+    </plurals>
+    <string name="export_blocker_no_rides">No finished rides in this selection.</string>
+    <string name="export_blocker_no_route">These rides were recorded with sensors only and have no GPS route. Export the ride summary instead.</string>
+    <string name="export_blocker_invalid_range">The range ends before it starts.</string>
+    <string name="export_blocker_ride_not_found">This ride no longer exists or is still being recorded.</string>
+    <string name="export_file_name">File: %1$s</string>
+
+    <string name="export_action">Export</string>
+    <string name="export_in_progress">Exporting…</string>
+    <plurals name="export_done">
+        <item quantity="one">Exported %d ride.</item>
+        <item quantity="other">Exported %d rides.</item>
+    </plurals>
+    <string name="export_failed">Export failed. The file could not be written and was removed if possible.</string>
+    <string name="export_picker_unavailable">No app is available to save files.</string>
+    <string name="export_date_picker_title">Rides between</string>
+    <string name="export_ok">OK</string>
+    <string name="export_cancel">Cancel</string>
+</resources>

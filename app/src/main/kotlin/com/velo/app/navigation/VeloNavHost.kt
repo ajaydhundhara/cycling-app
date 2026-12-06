@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navOptions
+import com.velo.feature.export.navigation.exportScreen
+import com.velo.feature.export.navigation.navigateToExport
 import com.velo.feature.home.navigation.HomeDestination
 import com.velo.feature.home.navigation.homeScreen
 import com.velo.feature.liveride.navigation.liveRideScreen
@@ -32,8 +34,8 @@ fun VeloNavHost(
         homeScreen(
             onStartRide = { onNavigateToTopLevel(TopLevelDestination.RIDE) },
             onEditGoals = { navController.navigateToSettings() },
-            // Ride Details arrives in Milestone 5; rides cannot exist before then.
-            onOpenRide = { onNavigateToTopLevel(TopLevelDestination.HISTORY) },
+            // Ride Details is Milestone 5 (not built yet): recent rides are not clickable until then.
+            onOpenRide = null,
         )
         rideSetupScreen(
             onRideStarted = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
@@ -49,11 +51,14 @@ fun VeloNavHost(
         profileScreen(
             onOpenSettings = { navController.navigateToSettings() },
             onOpenSensors = { navController.navigateToSensorManagement() },
+            onOpenExport = { navController.navigateToExport() },
         )
         settingsScreen(
             onBack = { navController.popBackStack() },
             onOpenSensors = { navController.navigateToSensorManagement() },
+            onOpenExport = { navController.navigateToExport() },
         )
         sensorManagementScreen(onBack = { navController.popBackStack() })
+        exportScreen(onBack = { navController.popBackStack() })
     }
 }

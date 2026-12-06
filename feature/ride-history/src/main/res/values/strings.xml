@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="history_title">History</string>
-    <string name="history_empty_title">No rides recorded</string>
-    <string name="history_empty_message">Completed rides appear here, newest first, with distance, duration and speed.</string>
+    <string name="history_empty_title">Ride history is coming</string>
+    <string name="history_empty_message">The ride list and ride details are a later milestone. Your rides are saved: see Progress for totals and records, or export them from Profile.</string>
 </resources>

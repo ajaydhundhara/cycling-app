@@ -52,6 +52,7 @@ import com.velo.domain.usecase.GoalPeriod
 internal fun SettingsRoute(
     onBack: () -> Unit,
     onOpenSensors: () -> Unit,
+    onOpenExport: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -60,6 +61,7 @@ internal fun SettingsRoute(
         onBack = onBack,
         actions = SettingsActions(
             onOpenSensors = onOpenSensors,
+            onOpenExport = onOpenExport,
             onThemeChange = viewModel::setTheme,
             onUnitSystemChange = viewModel::setUnitSystem,
             onKeepScreenAwakeChange = viewModel::setKeepScreenAwake,
@@ -80,6 +82,7 @@ internal data class SettingsActions(
     val onSaveGoal: () -> Unit = {},
     val onDismissGoal: () -> Unit = {},
     val onOpenSensors: () -> Unit = {},
+    val onOpenExport: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -204,7 +207,12 @@ private fun SettingsContent(state: SettingsUiState, actions: SettingsActions, mo
         }
         item {
             SettingsSection(stringResource(R.string.settings_data)) {
-                SettingsRow(title = stringResource(R.string.settings_export), supporting = comingSoon, icon = Icons.Outlined.IosShare, enabled = false)
+                SettingsRow(
+                    title = stringResource(R.string.settings_export),
+                    supporting = stringResource(R.string.settings_export_desc),
+                    icon = Icons.Outlined.IosShare,
+                    onClick = actions.onOpenExport,
+                )
                 SettingsRow(title = stringResource(R.string.settings_privacy), supporting = stringResource(R.string.settings_privacy_desc), icon = Icons.Outlined.Lock)
             }
         }

@@ -4,6 +4,8 @@ import com.velo.core.location.FusedLocationProvider
 import com.velo.core.model.TrackingStatus
 import com.velo.core.tracking.RideTrackingEngine
 import com.velo.domain.repository.BicycleSettingsRepository
+import com.velo.domain.repository.CalendarSource
+import com.velo.domain.repository.ExportDocumentSink
 import com.velo.domain.repository.MonotonicClock
 import com.velo.domain.repository.RideRepository
 import com.velo.domain.repository.SensorDeviceRepository
@@ -14,6 +16,7 @@ import com.velo.domain.repository.sensor.SensorScanner
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,6 +49,8 @@ class DependencyGraphTest {
     @Inject lateinit var sensorConnectionsAgain: SensorConnectionManager
     @Inject lateinit var sensorScanner: SensorScanner
     @Inject lateinit var bluetooth: BluetoothAvailabilityProvider
+    @Inject lateinit var calendarSource: CalendarSource
+    @Inject lateinit var exportSink: ExportDocumentSink
 
     @Before fun inject() = hiltRule.inject()
 
@@ -67,5 +72,12 @@ class DependencyGraphTest {
         bluetooth.refresh()
         bluetooth.availability.value
         sensorScanner.toString()
+    }
+
+    @Test
+    fun analyticsAndExportLayerIsWired() = runTest {
+        val calendar = calendarSource.observe().first()
+        assertEquals(java.time.ZoneId.systemDefault(), calendar.zone)
+        assertTrue(exportSink is com.velo.core.platform.SafExportDocumentSink)
     }
 }

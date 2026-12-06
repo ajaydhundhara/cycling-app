@@ -141,6 +141,12 @@ class LiveRideFlowTest {
 
         compose.onNodeWithText("Done").performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Home") and androidx.compose.ui.test.isSelected()).fetchSemanticsNodes().isNotEmpty() }
+
+        // The saved ride is counted on Home (today) and in Progress, read back from Room.
+        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Rides: 1")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(hasText("Progress") and isSelectable()).performClick()
+        waitForText("This week")
+        compose.onNodeWithText("Nothing to analyse yet").assertDoesNotExist()
     }
 
     @Test

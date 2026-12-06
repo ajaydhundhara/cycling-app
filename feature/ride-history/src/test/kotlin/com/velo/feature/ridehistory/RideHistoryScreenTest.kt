@@ -17,6 +17,6 @@ class RideHistoryScreenTest {
     fun showsEmptyStateWithoutRides() {
         compose.setContent { VeloTheme { RideHistoryScreen() } }
         compose.onNodeWithText("History").assertExists()
-        compose.onNodeWithText("No rides recorded").assertExists()
+        compose.onNodeWithText("Ride history is coming").assertExists()
     }
 }

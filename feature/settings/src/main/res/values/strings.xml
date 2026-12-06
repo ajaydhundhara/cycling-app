@@ -49,4 +49,6 @@
     <string name="profile_sensors_desc">Speed and cadence sensors</string>
     <string name="settings_sensors_desc">Find, test and forget speed and cadence sensors</string>
     <string name="settings_wheel_desc">Used for sensor speed and distance</string>
+    <string name="profile_export_desc">GPX routes and CSV files</string>
+    <string name="settings_export_desc">Save rides as GPX or CSV with the file picker</string>
 </resources>

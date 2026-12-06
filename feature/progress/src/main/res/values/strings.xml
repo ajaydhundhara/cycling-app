@@ -6,4 +6,59 @@
     <string name="progress_monthly">Monthly</string>
     <string name="progress_empty_title">Nothing to analyse yet</string>
     <string name="progress_empty_message">Distance, speed trends, goal completion and personal records are calculated from your recorded rides.</string>
+
+    <string name="progress_current_day">Today</string>
+    <string name="progress_current_week">This week</string>
+    <string name="progress_current_month">This month</string>
+    <string name="progress_previous_day">Yesterday: %1$s %2$s</string>
+    <string name="progress_previous_week">Last week: %1$s %2$s</string>
+    <string name="progress_previous_month">Last month: %1$s %2$s</string>
+    <string name="progress_metric_distance">Distance</string>
+    <string name="progress_metric_rides">Rides</string>
+    <string name="progress_metric_moving_time">Moving time</string>
+    <string name="progress_metric_avg_speed">Avg speed</string>
+    <string name="progress_metric_elevation">Elevation gain</string>
+    <string name="progress_metric_avg_distance">Avg per ride</string>
+    <string name="progress_avg_speed_note">Average speed is total distance divided by total moving time.</string>
+
+    <string name="progress_goals">Goals</string>
+    <string name="progress_goal_daily">Daily goal</string>
+    <string name="progress_goal_weekly">Weekly goal</string>
+    <string name="progress_goal_detail">%1$s of %2$s %3$s</string>
+    <string name="progress_goal_detail_met">%1$s of %2$s %3$s · goal met</string>
+    <plurals name="progress_daily_streak">
+        <item quantity="one">Daily goal streak: %d day</item>
+        <item quantity="other">Daily goal streak: %d days</item>
+    </plurals>
+    <plurals name="progress_weekly_streak">
+        <item quantity="one">Weekly goal streak: %d week</item>
+        <item quantity="other">Weekly goal streak: %d weeks</item>
+    </plurals>
+    <string name="progress_goal_met_days">Daily goal met on %1$d of the last %2$d days</string>
+    <string name="progress_goal_met_weeks">Weekly goal met in %1$d of the last %2$d weeks</string>
+    <string name="progress_no_monthly_goal">There is no monthly goal. Daily and weekly goals are set in Settings.</string>
+
+    <string name="progress_distance_chart">Distance</string>
+    <string name="progress_speed_chart">Average speed</string>
+    <string name="progress_chart_goal_line">Dashed line: goal</string>
+    <string name="progress_chart_scale">Top: %1$s %2$s</string>
+    <string name="progress_chart_description">%1$s per period: %2$s</string>
+    <string name="progress_chart_no_rides">no rides</string>
+    <string name="progress_speed_gaps">Periods without rides have no average speed and leave a gap.</string>
+
+    <string name="progress_records">Personal records</string>
+    <string name="progress_record_longest">Longest ride</string>
+    <string name="progress_record_longest_time">Longest moving time</string>
+    <string name="progress_record_fastest_avg">Fastest average (rides from 5 km, 10 min)</string>
+    <string name="progress_record_top_speed">Top speed</string>
+    <string name="progress_record_elevation">Most elevation gain</string>
+    <string name="progress_record_best_day">Best day</string>
+    <string name="progress_record_best_week">Best week</string>
+    <string name="progress_record_best_month">Best month</string>
+    <plurals name="progress_record_streak">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="progress_record_streak_label">Longest riding streak</string>
+    <string name="progress_all_time">All time: %1$d rides · %2$s %3$s</string>
 </resources>

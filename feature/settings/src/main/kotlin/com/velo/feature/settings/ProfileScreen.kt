@@ -30,10 +30,11 @@ import com.velo.core.designsystem.theme.VeloTheme
 internal fun ProfileRoute(
     onOpenSettings: () -> Unit,
     onOpenSensors: () -> Unit,
+    onOpenExport: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state = state, onOpenSettings = onOpenSettings, onOpenSensors = onOpenSensors)
+    ProfileScreen(state = state, onOpenSettings = onOpenSettings, onOpenSensors = onOpenSensors, onOpenExport = onOpenExport)
 }
 
 @Composable
@@ -42,9 +43,9 @@ internal fun ProfileScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenSensors: () -> Unit = {},
+    onOpenExport: () -> Unit = {},
 ) {
     val spacing = VeloTheme.spacing
-    val comingSoon = stringResource(R.string.coming_soon)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = spacing.screenHorizontal, vertical = spacing.xl),
@@ -100,7 +101,12 @@ internal fun ProfileScreen(
                     icon = Icons.Outlined.Bluetooth,
                     onClick = onOpenSensors,
                 )
-                SettingsRow(title = stringResource(R.string.profile_export), supporting = comingSoon, icon = Icons.Outlined.IosShare, enabled = false)
+                SettingsRow(
+                    title = stringResource(R.string.profile_export),
+                    supporting = stringResource(R.string.profile_export_desc),
+                    icon = Icons.Outlined.IosShare,
+                    onClick = onOpenExport,
+                )
             }
         }
     }
