@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class LocationModule {
+abstract class LocationModule {
     @Binds
     abstract fun bindLocationProvider(impl: FusedLocationProvider): LocationProvider
 

@@ -1,5 +1,6 @@
 package com.velo.feature.ridesetup
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -24,12 +25,21 @@ class RideSetupScreenTest {
 
     private val actions = mutableListOf<GpsAction>()
 
-    private fun show(readiness: GpsReadiness, wheel: Int? = 2105) = compose.setContent {
+    private var starts = 0
+    private var opens = 0
+
+    private fun show(readiness: GpsReadiness, wheel: Int? = 2105, blocker: StartBlocker? = null, error: StartError? = null) = compose.setContent {
         VeloTheme {
             RideSetupScreen(
-                uiState = RideSetupUiState(TrackingMode.GPS_ONLY, readiness, wheel),
+                uiState = RideSetupUiState(
+                    TrackingMode.GPS_ONLY, readiness, wheel,
+                    startBlocker = blocker ?: startBlocker(TrackingMode.GPS_ONLY, readiness, rideInProgress = false),
+                    startError = error,
+                ),
                 onSelectMode = {},
                 onGpsAction = { actions += it },
+                onStartRide = { starts++ },
+                onOpenLiveRide = { opens++ },
             )
         }
     }
@@ -63,13 +73,37 @@ class RideSetupScreenTest {
     }
 
     @Test
-    fun readyShowsNoActionAndStartStaysDisabled() {
+    fun readyShowsNoActionAndStartsTheRide() {
         show(GpsReadiness.READY)
         scrollToText("GPS · Ready")
         compose.onNodeWithText("Allow location").assertDoesNotExist()
         compose.onNodeWithText("Turn on location").assertDoesNotExist()
         scrollToText("Start ride")
+        compose.onNodeWithText("Start ride").assertIsEnabled().performClick()
+        assertEquals(1, starts)
+    }
+
+    @Test
+    fun startIsDisabledWithExplanationWhenGpsIsNotReady() {
+        show(GpsReadiness.LOCATION_OFF)
+        scrollToText("Start ride")
         compose.onNodeWithText("Start ride").assertIsNotEnabled()
+        compose.onNodeWithText("Fix the GPS status above to start a ride.").assertExists()
+    }
+
+    @Test
+    fun rideInProgressOffersToOpenIt() {
+        show(GpsReadiness.READY, blocker = StartBlocker.RIDE_IN_PROGRESS)
+        scrollToText("Open current ride")
+        compose.onNodeWithText("Open current ride").performClick()
+        assertEquals(1, opens)
+        assertEquals(0, starts)
+    }
+
+    @Test
+    fun startErrorIsShown() {
+        show(GpsReadiness.READY, error = StartError.LOCATION_UNAVAILABLE)
+        scrollToText("Location became unavailable. Check the GPS status above and try again.")
     }
 
     @Test

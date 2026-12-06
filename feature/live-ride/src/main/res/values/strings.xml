@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_ride_title">Ride</string>
+    <string name="live_status_recording">Recording</string>
+    <string name="live_status_paused">Paused</string>
+    <string name="live_status_stopped">Stopped</string>
+    <string name="live_gps_off">GPS off</string>
+    <string name="live_gps_acquiring">Searching for GPS</string>
+    <string name="live_gps_good">GPS good</string>
+    <string name="live_gps_weak">Weak GPS</string>
+    <string name="live_gps_lost">GPS lost</string>
+    <string name="live_current_speed">Current speed</string>
+    <string name="live_distance">Distance</string>
+    <string name="live_moving_time">Moving time</string>
+    <string name="live_elapsed_time">Elapsed time</string>
+    <string name="live_average_speed">Avg speed</string>
+    <string name="live_max_speed">Max speed</string>
+    <string name="live_elevation_gain">Elevation gain</string>
+    <string name="live_unit_meters">m</string>
+    <string name="live_pause">Pause</string>
+    <string name="live_resume">Resume</string>
+    <string name="live_finish">Finish ride</string>
+    <string name="live_finish_confirm_title">Finish this ride?</string>
+    <string name="live_finish_confirm_message">Recording stops and the ride is saved.</string>
+    <string name="live_finish_confirm">Finish</string>
+    <string name="live_keep_riding">Keep riding</string>
+    <string name="live_recovered_title">Ride restored</string>
+    <string name="live_recovered_message">VELO was closed while recording. Your ride is saved up to the interruption and is paused. Resume or finish it.</string>
+    <string name="live_gps_lost_message">No GPS fix. Distance is not counted until the signal returns.</string>
+    <string name="live_location_unavailable">Location is unavailable. Check the location permission and that location is on.</string>
+    <string name="live_save_failed">The ride could not be saved. It is paused and nothing is lost; try Finish again.</string>
+    <string name="live_map_unavailable">Map is not available yet. Your route is still recorded.</string>
+    <string name="live_no_ride_title">No ride in progress</string>
+    <string name="live_no_ride_message">Start a ride from Ride preparation.</string>
+    <string name="live_open_ride_setup">Prepare a ride</string>
+    <string name="live_summary_title">Ride saved</string>
+    <string name="live_done">Done</string>
+</resources>

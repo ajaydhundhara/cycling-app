@@ -1,6 +1,5 @@
-package com.velo.core.tracking
+package com.velo.core.model
 
-import com.velo.core.model.TrackingStatus
 import java.util.UUID
 
 sealed interface StartResult {

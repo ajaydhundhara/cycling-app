@@ -22,6 +22,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,13 +47,26 @@ import com.velo.core.designsystem.theme.VeloTheme
 import com.velo.core.model.TrackingMode
 import com.velo.core.permissions.openAppSettings
 import com.velo.core.permissions.openLocationSettings
+import com.velo.core.permissions.rememberNotificationPermissionRequest
 import com.velo.core.permissions.rememberLocationPermissionRequest
 
 @Composable
-internal fun RideSetupRoute(viewModel: RideSetupViewModel = hiltViewModel()) {
+internal fun RideSetupRoute(
+    onRideStarted: () -> Unit,
+    onOpenLiveRide: () -> Unit,
+    viewModel: RideSetupViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionRequest = rememberLocationPermissionRequest(viewModel::onPermissionResult)
+    // The ride notification needs this on Android 13+; the ride starts whatever the answer.
+    val notificationRequest = rememberNotificationPermissionRequest { viewModel.startRide() }
+    LaunchedEffect(uiState.openLiveRide) {
+        if (uiState.openLiveRide) {
+            onRideStarted()
+            viewModel.onLiveRideOpened()
+        }
+    }
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshAvailability()
         onPauseOrDispose {}
@@ -60,6 +74,8 @@ internal fun RideSetupRoute(viewModel: RideSetupViewModel = hiltViewModel()) {
     RideSetupScreen(
         uiState = uiState,
         onSelectMode = viewModel::selectMode,
+        onStartRide = notificationRequest::requestIfNeeded,
+        onOpenLiveRide = onOpenLiveRide,
         onGpsAction = { action ->
             when (action) {
                 GpsAction.REQUEST_PERMISSION -> permissionRequest.request()
@@ -86,6 +102,8 @@ internal fun RideSetupScreen(
     onSelectMode: (TrackingMode) -> Unit,
     onGpsAction: (GpsAction) -> Unit,
     modifier: Modifier = Modifier,
+    onStartRide: () -> Unit = {},
+    onOpenLiveRide: () -> Unit = {},
 ) {
     val spacing = VeloTheme.spacing
     LazyColumn(
@@ -162,15 +180,24 @@ internal fun RideSetupScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                VeloPrimaryButton(
-                    text = stringResource(R.string.ride_setup_start),
-                    onClick = {},
-                    enabled = uiState.canStartRide,
-                    icon = Icons.AutoMirrored.Outlined.DirectionsBike,
-                )
-                if (!uiState.canStartRide) {
+                if (uiState.startBlocker == StartBlocker.RIDE_IN_PROGRESS) {
+                    VeloPrimaryButton(
+                        text = stringResource(R.string.ride_setup_open_current_ride),
+                        onClick = onOpenLiveRide,
+                        icon = Icons.AutoMirrored.Outlined.DirectionsBike,
+                    )
+                } else {
+                    VeloPrimaryButton(
+                        text = stringResource(if (uiState.isStarting) R.string.ride_setup_starting else R.string.ride_setup_start),
+                        onClick = onStartRide,
+                        enabled = uiState.canStartRide,
+                        icon = Icons.AutoMirrored.Outlined.DirectionsBike,
+                    )
+                }
+                val explanation = uiState.startError?.let { it.message() } ?: uiState.startBlocker?.message()
+                explanation?.let {
                     Text(
-                        stringResource(R.string.ride_setup_recording_unavailable),
+                        stringResource(it),
                         style = MaterialTheme.typography.bodySmall,
                         color = VeloTheme.colors.textSecondary,
                     )
@@ -178,6 +205,18 @@ internal fun RideSetupScreen(
             }
         }
     }
+}
+
+private fun StartBlocker.message() = when (this) {
+    StartBlocker.RIDE_IN_PROGRESS -> R.string.ride_setup_ride_in_progress
+    StartBlocker.MODE_NOT_AVAILABLE -> R.string.ride_setup_mode_not_available
+    StartBlocker.GPS_NOT_READY -> R.string.ride_setup_gps_not_ready
+}
+
+private fun StartError.message() = when (this) {
+    StartError.LOCATION_UNAVAILABLE -> R.string.ride_setup_start_location_unavailable
+    StartError.MODE_NOT_AVAILABLE -> R.string.ride_setup_mode_not_available
+    StartError.FAILED -> R.string.ride_setup_start_failed
 }
 
 private fun GpsReadiness.label() = when (this) {

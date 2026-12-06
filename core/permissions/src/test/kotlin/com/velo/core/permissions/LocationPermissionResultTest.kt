@@ -34,3 +34,13 @@ class LocationPermissionResultTest {
         )
     }
 }
+
+class NotificationPermissionTest {
+    @Test
+    fun `asked only on android 13 and later when not granted`() {
+        assertEquals(false, needsNotificationPermission(32, granted = false))
+        assertEquals(true, needsNotificationPermission(33, granted = false))
+        assertEquals(false, needsNotificationPermission(33, granted = true))
+        assertEquals(true, needsNotificationPermission(36, granted = false))
+    }
+}

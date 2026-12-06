@@ -3,8 +3,9 @@
 
     <!--
         Foreground location only, requested from Ride Setup. ACCESS_BACKGROUND_LOCATION is never
-        requested: recording continues in the background through a location foreground service
-        (Milestone 4). Bluetooth permissions arrive with Milestone 7.
+        requested: recording continues in the background through the location foreground service
+        declared in :service:ride-tracking (with its FOREGROUND_SERVICE_* and POST_NOTIFICATIONS
+        permissions). Bluetooth permissions arrive with Milestone 7.
         INTERNET is intentionally not declared: VELO is offline-only.
     -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

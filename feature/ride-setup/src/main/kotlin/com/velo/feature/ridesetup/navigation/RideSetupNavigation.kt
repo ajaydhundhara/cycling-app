@@ -12,6 +12,6 @@ data object RideSetupDestination
 
 fun NavController.navigateToRideSetup(navOptions: NavOptions? = null) = navigate(RideSetupDestination, navOptions)
 
-fun NavGraphBuilder.rideSetupScreen() {
-    composable<RideSetupDestination> { RideSetupRoute() }
+fun NavGraphBuilder.rideSetupScreen(onRideStarted: () -> Unit, onOpenLiveRide: () -> Unit) {
+    composable<RideSetupDestination> { RideSetupRoute(onRideStarted = onRideStarted, onOpenLiveRide = onOpenLiveRide) }
 }

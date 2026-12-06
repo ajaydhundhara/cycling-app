@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navOptions
 import com.velo.feature.home.navigation.HomeDestination
 import com.velo.feature.home.navigation.homeScreen
+import com.velo.feature.liveride.navigation.liveRideScreen
+import com.velo.feature.liveride.navigation.navigateToLiveRide
 import com.velo.feature.progress.navigation.progressScreen
 import com.velo.feature.ridehistory.navigation.rideHistoryScreen
 import com.velo.feature.ridesetup.navigation.rideSetupScreen
@@ -30,7 +33,14 @@ fun VeloNavHost(
             // Ride Details arrives in Milestone 5; rides cannot exist before then.
             onOpenRide = { onNavigateToTopLevel(TopLevelDestination.HISTORY) },
         )
-        rideSetupScreen()
+        rideSetupScreen(
+            onRideStarted = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
+            onOpenLiveRide = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
+        )
+        liveRideScreen(
+            onDone = { onNavigateToTopLevel(TopLevelDestination.HOME) },
+            onOpenRideSetup = { onNavigateToTopLevel(TopLevelDestination.RIDE) },
+        )
         rideHistoryScreen()
         progressScreen()
         profileScreen(onOpenSettings = { navController.navigateToSettings() })

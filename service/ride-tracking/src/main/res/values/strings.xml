@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ride_channel_name">Ride recording</string>
+    <string name="ride_channel_description">Shows the ride being recorded, with pause, resume and finish.</string>
+    <string name="ride_notification_recording">Recording ride</string>
+    <string name="ride_notification_paused">Ride paused</string>
+    <string name="ride_notification_recovered">Ride paused after an interruption</string>
+    <string name="ride_notification_restoring">Restoring your ride…</string>
+    <string name="ride_notification_gps_acquiring">Searching for GPS</string>
+    <string name="ride_notification_gps_weak">Weak GPS</string>
+    <string name="ride_notification_gps_lost">GPS signal lost</string>
+    <string name="ride_notification_location_unavailable">Location is unavailable. Check permission and location settings.</string>
+    <string name="ride_notification_save_failed">The ride could not be saved. Tap Finish to try again.</string>
+    <string name="ride_action_pause">Pause</string>
+    <string name="ride_action_resume">Resume</string>
+    <string name="ride_action_finish">Finish</string>
+</resources>

@@ -1,5 +1,9 @@
 package com.velo.core.tracking
 
+import com.velo.core.model.FinishResult
+import com.velo.core.model.RecoveryResult
+import com.velo.core.model.StartResult
+import com.velo.core.model.TransitionResult
 import com.velo.core.common.ApplicationScope
 import com.velo.core.model.GpsSignal
 import com.velo.core.model.LiveRideState

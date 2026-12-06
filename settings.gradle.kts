@@ -36,12 +36,15 @@ include(":core:location")
 include(":core:permissions")
 include(":core:tracking")
 
+include(":service:ride-tracking")
+
 include(":domain:repository")
 include(":domain:usecase")
 include(":domain:calculation")
 
 include(":feature:home")
 include(":feature:ride-setup")
+include(":feature:live-ride")
 include(":feature:ride-history")
 include(":feature:progress")
 include(":feature:settings")
