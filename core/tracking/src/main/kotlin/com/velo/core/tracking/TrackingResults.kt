@@ -1,0 +1,35 @@
+package com.velo.core.tracking
+
+import com.velo.core.model.TrackingStatus
+import java.util.UUID
+
+sealed interface StartResult {
+    data class Started(val rideId: UUID) : StartResult
+    data class InvalidState(val current: TrackingStatus) : StartResult
+
+    /** Mode not available yet (Bluetooth modes arrive in Milestone 7). */
+    data object UnsupportedMode : StartResult
+    data class LocationUnavailable(val reason: String) : StartResult
+}
+
+sealed interface TransitionResult {
+    data object Success : TransitionResult
+    data class InvalidState(val current: TrackingStatus) : TransitionResult
+    data class LocationUnavailable(val reason: String) : TransitionResult
+}
+
+sealed interface FinishResult {
+    data class Finished(val rideId: UUID) : FinishResult
+    data class InvalidState(val current: TrackingStatus) : FinishResult
+}
+
+sealed interface RecoveryResult {
+    data object NothingToRecover : RecoveryResult
+
+    /** The interrupted ride was restored in the PAUSED state; the rider chooses to resume or finish. */
+    data class Recovered(val rideId: UUID) : RecoveryResult
+
+    /** The pointer referenced a ride that no longer exists; it was cleared. */
+    data object Discarded : RecoveryResult
+    data class InvalidState(val current: TrackingStatus) : RecoveryResult
+}
