@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_night">Good night</string>
+    <string name="home_today">Today</string>
+    <string name="home_today_empty_title">No rides yet</string>
+    <string name="home_today_empty_message">Your distance, speed and moving time will appear here after your first recorded ride.</string>
+    <string name="home_daily_goal">Daily goal</string>
+    <string name="home_daily_goal_value">%1$s %2$s per day</string>
+    <string name="home_goal_edit">Edit</string>
+    <string name="home_weekly_distance">This week</string>
+    <string name="home_weekly_empty">Weekly distance chart appears once you have recorded rides.</string>
+    <string name="home_recent_rides">Recent rides</string>
+    <string name="home_recent_empty">Completed rides will be listed here.</string>
+    <string name="home_start_cycling">Start cycling</string>
+</resources>

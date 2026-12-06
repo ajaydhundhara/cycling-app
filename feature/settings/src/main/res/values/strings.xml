@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_subtitle">Your data stays on this device. No account needed.</string>
+    <string name="profile_goals">Goals</string>
+    <string name="profile_daily_goal">Daily goal</string>
+    <string name="profile_weekly_goal">Weekly goal</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_settings_desc">Theme, units, goals and ride options</string>
+    <string name="profile_bicycle">Bicycle</string>
+    <string name="profile_sensors">Bluetooth sensors</string>
+    <string name="profile_export">Export data</string>
+    <string name="coming_soon">Coming in a later update</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_units_metric">Kilometres</string>
+    <string name="settings_units_imperial">Miles</string>
+    <string name="settings_goals">Goals</string>
+    <string name="settings_ride">Ride</string>
+    <string name="settings_keep_awake">Keep screen awake</string>
+    <string name="settings_keep_awake_desc">Keep the display on while the live ride dashboard is visible</string>
+    <string name="settings_gps">GPS settings</string>
+    <string name="settings_sensors">Bluetooth sensor management</string>
+    <string name="settings_wheel">Wheel circumference</string>
+    <string name="settings_data">Data &amp; privacy</string>
+    <string name="settings_export">Export data</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_desc">VELO works offline. Rides and location history are stored only on this device and are never uploaded.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_version_value">%1$s (%2$d)</string>
+
+    <string name="goal_dialog_daily_title">Daily distance goal</string>
+    <string name="goal_dialog_weekly_title">Weekly distance goal</string>
+    <string name="goal_dialog_label">Distance (%1$s)</string>
+    <string name="goal_dialog_save">Save</string>
+    <string name="goal_dialog_cancel">Cancel</string>
+    <string name="goal_error_nan">Enter a number</string>
+    <string name="goal_error_small">Goal is too small</string>
+    <string name="goal_error_large">Goal is too large</string>
+</resources>

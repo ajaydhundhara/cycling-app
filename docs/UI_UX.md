@@ -1,0 +1,57 @@
+# UI / UX
+
+## 1. Direction
+
+Modern, minimal, outdoor-inspired premium fitness. Large numerals, rounded cards, clear hierarchy, restrained motion, excellent contrast for outdoor reading.
+
+## 2. Design tokens (`core:design-system`)
+
+### Colour
+| Token | Dark | Light |
+|---|---|---|
+| background | #101A16 | #F5F8F5 |
+| surface | #1C2922 | #FFFFFF |
+| surfaceHigh (tracks, pills) | #26352D | #EAF0EB |
+| primary | #A5E9B3 | #218653 |
+| onPrimary | #0B3A1E | #FFFFFF |
+| textPrimary | #FFFFFF | #17241C |
+| textSecondary | #8C9B91 | #69776E |
+| warning | #E6B85C | #B7791F |
+| outline | #34463B | #D5DED8 |
+
+Accessed via `MaterialTheme.colorScheme` or `VeloTheme.colors` (extended: textPrimary/Secondary, warning, positive, surfaceHigh). Dynamic colour is disabled (DECISIONS D-010). Theme preference: System / Light / Dark, persisted.
+
+### Typography
+Material 3 type scale on platform sans-serif, plus `VeloTheme.metricTypography`:
+`hero` 112 sp bold (live current speed only), `large` 48 sp, `medium` 28 sp, `small` 20 sp, `unit` 14 sp, `label` 12 sp caps. All metric styles use tabular figures.
+
+### Spacing / shape / elevation
+Spacing 2/4/8/12/16/24/32/48 dp; screen horizontal padding 20 dp; large touch target 64 dp (gloves). Shapes 6/10/16/24/32 dp; cards use `large` (24 dp). Cards are flat (0 dp); elevation reserved for floating UI.
+
+## 3. Components
+
+`VeloCard`, `MetricValue`, `MetricTile`, `GoalProgress`, `StatusPill`, `EmptyState`, `SectionHeader`, `VeloPrimaryButton`, `MapPlaceholder`, `SettingsRow`, `SettingsSwitchRow`. Status is conveyed with text + colour, never colour alone. Metric tiles merge semantics into one spoken phrase ("Distance: 12.40 km").
+
+## 4. Screens
+
+| Screen | M1 state |
+|---|---|
+| Home | Greeting by local time, full local date, Today (empty state), Daily goal (tap → Settings), This week (empty), Recent rides (empty), Start cycling → Ride tab |
+| Ride Preparation | Map placeholder, tracking-mode radio cards (persisted), status pills ("Not checked yet"), wheel circumference (not configured), Start disabled with explanation |
+| History | Empty state |
+| Progress | Daily/Weekly/Monthly segmented control, empty state |
+| Profile | Privacy statement, goals summary, links: Settings (active), Bicycle/Sensors/Export (disabled, "Coming in a later update") |
+| Settings | Theme, units, daily/weekly goal dialogs with validation, keep screen awake, GPS/sensors/wheel/export (disabled), privacy text, version |
+
+### Live Ride (M4) layout plan
+Top: GPS + sensor status pills and elapsed time. Centre: current speed in `hero`, unit below. Grid: distance, moving time, average, max. Bottom: large Pause (→ Resume) and long-press Finish to avoid accidental stops. High-contrast variant: pure black/white background, primary accent only. Each metric is its own composable reading a narrow `State` slice so a location update recomposes only changed values.
+
+## 5. Empty, loading, error states
+
+- Loading: centred progress indicator (Home), splash held until preferences load (no theme flash).
+- Empty: icon + title + one-sentence explanation of what will appear and when.
+- Errors: inline message with recovery action (M2+). Never show zeros or sample numbers as if they were real data.
+
+## 6. Accessibility
+
+Content descriptions for icon-only buttons; headings marked with `semantics { heading() }`; 48 dp+ targets (64 dp for primary ride controls); text scales with system font size; RTL supported.

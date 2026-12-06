@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="24" android:translateY="30">
+        <!-- wheels -->
+        <path
+            android:strokeColor="@color/velo_icon_foreground"
+            android:strokeWidth="4"
+            android:fillColor="#00000000"
+            android:pathData="M12,36m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+        <path
+            android:strokeColor="@color/velo_icon_foreground"
+            android:strokeWidth="4"
+            android:fillColor="#00000000"
+            android:pathData="M48,36m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+        <!-- frame -->
+        <path
+            android:strokeColor="@color/velo_icon_foreground"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:fillColor="#00000000"
+            android:pathData="M12,36 L24,14 L42,14 L48,36 M24,14 L32,36 L42,14 M32,36 L12,36 M20,8 L28,8 M40,6 L42,14" />
+    </group>
+</vector>

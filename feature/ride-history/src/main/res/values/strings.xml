@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No rides recorded</string>
+    <string name="history_empty_message">Completed rides appear here, newest first, with distance, duration and speed.</string>
+</resources>

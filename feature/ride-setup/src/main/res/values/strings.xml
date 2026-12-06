@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ride_setup_title">Prepare ride</string>
+    <string name="ride_setup_tracking_source">Tracking source</string>
+    <string name="ride_setup_mode_gps">GPS only</string>
+    <string name="ride_setup_mode_gps_desc">Speed, distance and route from your phone\'s location.</string>
+    <string name="ride_setup_mode_sensors">Bluetooth sensors only</string>
+    <string name="ride_setup_mode_sensors_desc">Speed and distance from a wheel sensor. No route is recorded. Requires a paired speed sensor.</string>
+    <string name="ride_setup_mode_hybrid">GPS + Bluetooth sensors</string>
+    <string name="ride_setup_mode_hybrid_desc">Route from GPS, speed from your sensor with GPS as fallback.</string>
+    <string name="ride_setup_status">Status</string>
+    <string name="ride_setup_gps">GPS</string>
+    <string name="ride_setup_bluetooth">Bluetooth sensor</string>
+    <string name="ride_setup_not_checked">Not checked yet</string>
+    <string name="ride_setup_bicycle">Bicycle</string>
+    <string name="ride_setup_wheel_circumference">Wheel circumference</string>
+    <string name="ride_setup_not_configured">Not configured</string>
+    <string name="ride_setup_map_unavailable">Map preview is not available.\nRoutes are still recorded without a map.</string>
+    <string name="ride_setup_start">Start ride</string>
+    <string name="ride_setup_recording_unavailable">Ride recording is not available in this build yet. It arrives with the GPS tracking milestone.</string>
+</resources>

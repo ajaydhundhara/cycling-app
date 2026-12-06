@@ -1,0 +1,64 @@
+# Implementation Plan
+
+## 0. Repository assessment (2026-12-06)
+
+- The repository was **empty** (no commits, no files) on branch `claude/dazzling-sagan-j4k75g`. VELO is a new project; nothing existing was overwritten.
+- Build environment: JDK 21, no Android SDK preinstalled (installed command-line tools, platforms 36/37.0/37.1, build-tools 37.0.0). No KVM → no emulator; instrumented tests can only be compiled.
+- Network reachable for Google Maven, Maven Central, Gradle Plugin Portal (Maven Central intermittently rate-limits, HTTP 429; builds retry).
+
+## 1. Technical risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Fused Location requires Google Play Services | No tracking on GMS-less devices | `LocationProvider` interface; propose `LocationManager` fallback (DECISIONS O-2) |
+| OEM background killing / battery saver | Gaps or lost rides | Foreground service with correct type, batched persistence + `tracking_state` recovery, real-device test matrix, in-app guidance for OEM battery settings |
+| Android 14+ foreground-service rules | Crash on `startForeground` | Start only from visible UI after permission grant; declare `foregroundServiceType="location|connectedDevice"` and matching `FOREGROUND_SERVICE_*` permissions |
+| GPS noise (urban canyons, tunnels, cold start) | Inflated distance / max speed | Accuracy gate, jump detection, median max-speed, segment breaks, no interpolation |
+| BLE quirks (rollover, duplicate events, GATT queueing, Android 12 permissions) | Wrong speed/cadence, dropped connections | Rollover-safe maths, event-time based deltas, serialized GATT queue, backoff reconnect |
+| Process death mid-ride | Data loss | Batched writes (≤ ~10 s loss), transactional finalise, recover() on start |
+| DST / time-zone changes in analytics | Wrong daily/weekly totals | Store UTC; bucket with `ZoneId.systemDefault()` at query time; DST tests |
+| Live dashboard recomposition cost | Battery, jank | Narrow state slices, `derivedStateOf`, conflated 1 Hz UI flow |
+| No device in CI | Unverified runtime behaviour | Robolectric for UI; explicit manual device protocol; report unverified items honestly |
+| Toolchain churn (AGP 9, compileSdk 37.1) | Build breaks | Versions pinned in catalog; conventions centralised in build-logic |
+
+## 2. Milestones and task breakdown
+
+### M1 Foundation — ✅ complete
+Gradle + catalog + convention plugins · module skeleton · design system · 5-tab navigation + Settings · Home/Ride/History/Progress/Profile/Settings skeletons · DataStore preferences (D-006) · tests · docs.
+
+### M2 Database
+1. `core:database`: Room entities (DATABASE.md §3), converters, DAOs with Flow queries, indexes, FK cascades, `exportSchema`.
+2. Repository interfaces in `domain:repository` (`RideRepository`, `SensorDeviceRepository`, `BicycleSettingsRepository`, `TrackingStateRepository`) + Room implementations.
+3. Batch insert APIs; transactional `finalizeRide`.
+4. Bicycle settings (wheel circumference) wired into Ride Preparation and Settings.
+5. Home "Today" and recent rides backed by Room (empty until rides exist).
+6. Tests: DAO + repository (instrumented and Robolectric), migration test harness (v1 baseline), Room schema committed.
+7. Add Android Lint to CI tasks.
+
+### M3 GPS engine
+1. `core:permissions` (location, notification) with rationale + denial flows.
+2. `core:location`: `LocationProvider` over Fused Location; GPS availability (provider enabled, permission state).
+3. `domain:calculation`: Haversine, speed, filters, jump detection, movement state, moving time.
+4. `RideTrackingEngine` state machine (in-process, not yet a service), `MonotonicClock`.
+5. Ride Preparation shows real GPS status and enables Start for GPS mode.
+6. Exhaustive unit tests for the pipeline with recorded/synthetic fix sequences (test-only data).
+
+### M4 Live tracking
+`service:ride-tracking` foreground service + notification actions · persistence batching + `tracking_state` · `recover()` · `feature:live-ride` dashboard (high contrast, keep-awake) · active-ride bar in app shell · `core:map-contract` + placeholder renderer · service/lifecycle integration tests · real-device protocol run.
+
+### M5 History & details
+History list with filters (7/30 days/custom) · `feature:ride-details` · route preview drawing from stored points (provider-independent Canvas) · Vico charts (speed, elevation, cadence, HR) · delete with confirmation · map provider decision (O-1).
+
+### M6 Analytics
+`domain:analytics`: daily/weekly/monthly buckets (local zone, locale week start), totals, distance/moving-time averages, elevation gain, goal completion, personal records · Progress screen charts · Home weekly chart and goal progress · DST tests.
+
+### M7 Bluetooth
+`core:bluetooth`: permissions, scan, connect, GATT queue, CSC/HR decoding, rollover, reconnection · `feature:sensor-management` · sensor-only and hybrid modes in engine · tests for decoding and fallback.
+
+### M8 Export & release
+`core:export` GPX/CSV writers + validation tests · SAF flows (`feature:export`) · UI polish, high-contrast review · battery profiling · R8 release config + signing via `keystore.properties` (not committed) · targetSdk review (O-5) · full regression.
+
+## 3. Recommended versions (pinned in `gradle/libs.versions.toml`)
+
+AGP 9.5.3 · Gradle 9.9.3 · Kotlin 2.4.21 · KSP 2.3.15 · Compose BOM 2026.12.00 · Hilt 2.61 · Navigation 2.10.2 · Lifecycle 2.11.1 · Activity 1.13.0 · Core 1.19.1 · DataStore 1.3.0 · Coroutines 1.11.0 · Serialization 1.13.0 · Robolectric 4.18.1 · MockK 1.14.13 · Turbine 1.2.1.
+To add later: Room 2.8.5 (M2), play-services-location 21.4.0 (M3), Vico 3.4.0 (M5).

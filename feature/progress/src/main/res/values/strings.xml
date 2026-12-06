@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Progress</string>
+    <string name="progress_daily">Daily</string>
+    <string name="progress_weekly">Weekly</string>
+    <string name="progress_monthly">Monthly</string>
+    <string name="progress_empty_title">Nothing to analyse yet</string>
+    <string name="progress_empty_message">Distance, speed trends, goal completion and personal records are calculated from your recorded rides.</string>
+</resources>
