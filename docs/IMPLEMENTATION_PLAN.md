@@ -59,8 +59,22 @@ Not done, carried forward:
 
 **M4 delivery notes.** Done: service + notification actions, recovery on launch and sticky restart, live dashboard with keep-awake, active-ride bar, Ride Setup start flow with notification permission, Robolectric integration tests. Not done: `core:map-contract` (D-023, excluded with map work), high-contrast variant (M8), **real-device protocol** (no device available; screen-lock / app-switch / OEM-kill behaviour is untested on hardware).
 
-### M5 History & details
+### M5 History & details — ✅ complete (see notes; delivered last, D-025)
 History list with filters (7/30 days/custom) · `feature:ride-details` · route preview drawing from stored points (provider-independent Canvas) · Vico charts (speed, elevation, cadence, HR) · delete with confirmation · map provider decision (O-1).
+
+**M5 delivery notes.** Done:
+- History list: 7 days, 30 days, All and a date range, on local dates; month groups; weighted totals; interrupted rides marked; active rides excluded (D-038).
+- `feature:ride-details`: metrics, route shape drawn to scale without a map, speed / altitude / cadence charts with gaps, delete with confirmation (refused while recording), export with the ride preselected.
+- Entry points: History, Home's recent rides, and "View ride details" after finishing a ride.
+- `domain:calculation` gains `RouteShapeBuilder` (projection, antimeridian, Douglas–Peucker) and `RideChartsBuilder` (time buckets, sensor/GPS speed choice).
+
+Changes to the plan:
+- Own `TimeSeriesChart` instead of Vico (D-039, consistent with D-033).
+- No heart-rate chart: no heart-rate data is recorded (D-030).
+- History cards have no route thumbnail and no max speed (D-037, D-039).
+- **The map provider decision (O-1) was not taken**: it is the user's call and conflicts with D-008 (no `INTERNET`). The route is a shape without a map (D-037).
+
+Not done: device verification (TESTING.md §7); performance with very large histories; a map.
 
 ### M6 Analytics — ✅ complete (see notes)
 `domain:analytics`: daily/weekly/monthly buckets (local zone, locale week start), totals, distance/moving-time averages, elevation gain, goal completion, personal records · Progress screen charts · Home weekly chart and goal progress · DST tests.
@@ -90,7 +104,7 @@ Not done: frequency and goal-history charts beyond the distance chart's goal lin
 Not done:
 - **Real-sensor verification**: no hardware was available. BLUETOOTH.md §10 is the protocol.
 - **Recorded fixtures**: all fixtures are synthetic. The capture path exists (BLUETOOTH.md §9).
-- Showing stored sensor samples (cadence/speed-source charts) needs ride details (M5).
+- ~~Showing stored sensor samples needs ride details~~: done in M5 (speed and cadence charts).
 
 ### M8 Export & release — ◐ export complete; release items not done (D-036)
 `core:export` GPX/CSV writers + validation tests · SAF flows (`feature:export`) · UI polish, high-contrast review · battery profiling · R8 release config + signing via `keystore.properties` (not committed) · targetSdk review (O-5) · full regression.

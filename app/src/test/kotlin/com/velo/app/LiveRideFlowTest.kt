@@ -150,6 +150,33 @@ class LiveRideFlowTest {
     }
 
     @Test
+    fun finishedRideOpensItsDetailsOnTopOfHistoryAndCanBeDeleted() {
+        startRideFromRideSetup()
+        val rideId = controller.liveState.value.rideId!!
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Finish ride"))
+        waitForEnabledButton("Finish ride")
+        compose.onNodeWithText("Finish ride").performClick()
+        compose.onNodeWithText("Finish").performClick()
+        waitForText("Ride saved")
+
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("View ride details"))
+        compose.onNodeWithText("View ride details").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Delete ride")).fetchSemanticsNodes().isNotEmpty() }
+
+        // Back lands on the History list, which shows the ride read back from Room.
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitForText("1 ride")
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("Ride on", substring = true)).performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Delete ride")).fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("Delete ride")).performClick()
+        compose.onNodeWithText("Delete this ride?").assertExists()
+        compose.onNodeWithText("Delete").performClick()
+        waitForText("No rides yet")
+        assertEquals(null, runBlocking { rides.getRide(rideId) })
+    }
+
+    @Test
     fun deniedLocationKeepsStartDisabled() {
         location.availabilityState.value = location.availabilityState.value.copy(permission = com.velo.core.model.LocationPermission.DENIED)
         compose.onNode(hasText("Ride") and isSelectable()).performClick()

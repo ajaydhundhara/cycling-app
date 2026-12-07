@@ -1,5 +1,6 @@
 package com.velo.feature.export
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.velo.core.model.RideSession
@@ -68,13 +69,20 @@ data class DocumentRequest(val fileName: String, val mimeType: String)
 
 @HiltViewModel
 class ExportViewModel @Inject constructor(
+    savedState: SavedStateHandle,
     observeRides: ObserveExportableRidesUseCase,
     observePreferences: ObserveUserPreferencesUseCase,
     private val planExport: PlanExportUseCase,
     private val exportRides: ExportRidesUseCase,
 ) : ViewModel() {
 
-    private val selection = MutableStateFlow(ExportSelection())
+    // Opened from Ride Details: start with that ride selected.
+    private val selection = MutableStateFlow(
+        savedState.get<String>(ARG_RIDE_ID)
+            ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+            ?.let { ExportSelection(scopeType = ScopeType.SINGLE_RIDE, rideId = it) }
+            ?: ExportSelection(),
+    )
     private val progress = MutableStateFlow(Progress())
 
     private data class Progress(val exporting: Boolean = false, val message: ExportMessage? = null)
@@ -126,4 +134,9 @@ class ExportViewModel @Inject constructor(
     }
 
     fun onMessageShown() = progress.update { it.copy(message = null) }
+
+    companion object {
+        /** Optional navigation argument: a ride UUID to preselect (the property of `ExportDestination`). */
+        const val ARG_RIDE_ID = "rideId"
+    }
 }

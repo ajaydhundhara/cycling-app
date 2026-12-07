@@ -62,7 +62,8 @@ class NavigationTest {
         tab("Ride").assertIsSelected()
 
         tab("History").performClick()
-        compose.onNodeWithText("Ride history is coming").assertExists()
+        compose.onNodeWithText("No rides yet").assertExists()
+        tab("History").assertIsSelected()
 
         tab("Progress").performClick()
         compose.onNodeWithText("Nothing to analyse yet").assertExists()

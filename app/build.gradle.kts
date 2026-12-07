@@ -47,6 +47,7 @@ dependencies {
     implementation(projects.feature.rideSetup)
     implementation(projects.feature.liveRide)
     implementation(projects.feature.rideHistory)
+    implementation(projects.feature.rideDetails)
     implementation(projects.feature.progress)
     implementation(projects.feature.settings)
     implementation(projects.feature.sensorManagement)

@@ -35,6 +35,7 @@
     <string name="live_open_ride_setup">Prepare a ride</string>
     <string name="live_summary_title">Ride saved</string>
     <string name="live_done">Done</string>
+    <string name="live_view_details">View ride details</string>
     <string name="live_sensor_off">Sensor off</string>
     <string name="live_sensor_bluetooth">Bluetooth unavailable</string>
     <string name="live_sensor_connecting">Connecting sensor</string>

@@ -1,6 +1,6 @@
 # Task Status
 
-Last updated: 2026-12-06 · Current milestones: **6 — Analytics and 8 — Export (complete as requested, build-verified, awaiting review; not verified on a device)**
+Last updated: 2026-12-07 · Current milestone: **5 — Ride History & Details (complete, build-verified, awaiting review; not verified on a device; map provider still undecided)**
 
 | Milestone | Status |
 |---|---|
@@ -8,10 +8,31 @@ Last updated: 2026-12-06 · Current milestones: **6 — Analytics and 8 — Expo
 | 2. Database | ✅ Complete (carried-forward Home wiring done in M6, wheel editor in M7) |
 | 3. GPS Engine | ✅ Complete |
 | 4. Live Tracking | ✅ Complete — awaiting review (not verified on a device) |
-| 5. Ride History & Details | ⏳ Not started (skipped at the user's request, D-025) |
+| 5. Ride History & Details | ✅ Complete — awaiting review (not verified on a device; **no map**, O-1 open, D-037) |
 | 6. Analytics | ✅ Complete — awaiting review (not verified on a device) |
 | 7. Bluetooth | ✅ Complete — awaiting review (**no real-sensor verification**) |
 | 8. Export & Release | ◐ Export complete — awaiting review; release items not done (D-036) |
+
+## Milestone 5 checklist
+
+- [x] History list: newest first, grouped by local month, weighted totals; interrupted rides marked; rides still recording excluded (D-038)
+- [x] Filters on local calendar dates: 7 days, 30 days, All, custom date range (picker; reversed ranges swapped); kept across process death
+- [x] `feature:ride-details` (new module): metrics with weighted average speed, max speed, elapsed time, elevation gain; interrupted explanation
+- [x] Route preview drawn from stored points without a map provider: to scale, north up, one line per segment (no line across pauses or GPS gaps), start/end markers, antimeridian-safe, simplified to ≤ 800 points (D-037)
+- [x] Charts over elapsed time with gaps (never zeros): speed (sensor where present, GPS otherwise, source stated), raw GPS altitude, cadence (D-039)
+- [x] Delete with confirmation; cascade removes points and sensor samples; refused while recording or pending recovery; failures reported
+- [x] Entry points: History, Home recent rides, "View ride details" after finishing; Export opens with the ride preselected
+- [x] Tests: **413 passing, 0 failing, 0 skipped** (42 new), including local-date filters, time-zone change, interrupted/active rides, delete refusal and cascade, route simplification, chart gaps and an end-to-end finish → details → history → delete flow
+- [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors), no build cache
+- [x] Docs: ARCHITECTURE, UI_UX, TESTING (§5c), IMPLEMENTATION_PLAN, DECISIONS (D-037–D-039), ANALYTICS, EXPORT, README, CHANGELOG
+- [ ] **Map provider decision (O-1): not taken.** It is the user's decision and conflicts with D-008 (no `INTERNET` permission). Routes are shapes without map tiles.
+- [ ] Not done (deviations from the plan, D-039): heart-rate chart (no HR data, D-030); Vico (own chart instead); route thumbnail and max speed on History cards
+- [ ] **Device verification**: not run (protocol in TESTING.md §7). How the route shape and charts look on real screens has only been checked in previews; no screenshot tests.
+
+Known limitations:
+- History loads every counted ride and Ride Details loads all points and samples of one ride; neither is paged. Not profiled with very large histories.
+- Altitude chart uses raw GPS altitude (labelled); the elevation-gain value uses the filtered calculation.
+- The bottom bar highlights no tab while Ride Details is open.
 
 ## Milestones 6 and 8 checklist
 
@@ -32,7 +53,7 @@ Last updated: 2026-12-06 · Current milestones: **6 — Analytics and 8 — Expo
 - [ ] **Device verification**: not run. The real file picker, cloud providers, third-party GPX import and midnight/time-zone behaviour were never observed on hardware (protocol in TESTING.md §7).
 - [ ] Plan items for M8 not requested and **not done**: UI polish and high-contrast review, battery profiling, release signing, targetSdk review (O-5), full device regression
 - [ ] Not done: bulk export to a folder; exporting sensor samples (cadence); frequency and goal-history charts beyond the goal line
-- [ ] Milestone 5 (history list, ride details, route preview, delete) is still not started. Home's recent rides are not clickable until then.
+- [x] ~~Milestone 5 not started~~: delivered afterwards (see above).
 
 Known limitations:
 - A ride crossing midnight counts entirely on its start day.
@@ -117,19 +138,17 @@ Known limitations: sensors-only distance is lost across a notification gap of mo
 
 - Not covered by automated tests: Android refusing `startForeground` (Robolectric does not enforce it); the notification permission dialog itself.
 - No map and no `core:map-contract` yet (D-023); no high-contrast dashboard variant (M8).
-- Elevation is shown in metres for imperial users until M6.
-- Finishing shows a summary but there is no Ride Details screen yet (M5); History still shows an empty state.
-- Home still shows empty states: it is not yet backed by Room (today/weekly need M6 analytics; recent rides come with M5 History).
+- Elevation is shown in metres for all unit systems.
 - The bicycle settings editor in Settings is not built; wheel circumference is shown read-only in Ride Preparation.
 - No GMS-less location fallback (open decision O-2).
 - Room tests run under Robolectric, not on a device (D-019).
 - Fused Location, permission dialogs and the PROVIDERS_CHANGED receiver have been tested only with Robolectric shadows and mocks.
 
 - Instrumented test `AppLaunchTest` compiles but has not been run on a device.
-- Settings rows for GPS, sensors, wheel circumference and export are visible but disabled ("Coming in a later update").
+- The Settings row for GPS is visible but disabled ("Coming in a later update"); sensors, wheel circumference and export are enabled.
 - Settings screen doesn't highlight the Profile tab in the bottom bar.
 - No release signing configuration (M8).
 - Lint runs clean of errors; 6 accepted warnings in `app` (Kotlin 2.5 available — D-001; targetSdk 36 — D-002; `mipmap-anydpi-v26` kept because AAPT does not resolve the adaptive icon without it; `enableOnBackInvokedCallback` ignored below API 33).
-- Home "select a metric opens details" is wired only for the goal card (→ Settings); metric drill-downs need Progress analytics (M6). Ride selection routes to History until Ride Details exists (M5).
-- Recent-ride route preview shows the map placeholder (map provider decision O-1).
+- Home "select a metric opens details" is wired only for the goal card (→ Settings); metric drill-downs need Progress analytics (M6). Recent rides open Ride Details (M5).
+- Home's latest-route card still shows the map placeholder; Ride Details draws the route shape (map provider decision O-1 open).
 - No CI pipeline configured yet.

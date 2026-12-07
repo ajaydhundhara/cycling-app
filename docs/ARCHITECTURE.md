@@ -39,14 +39,15 @@ Single-activity Compose app, MVVM + Clean Architecture, Gradle multi-module, Hil
 | `core:bluetooth` | Android | BLE availability, CSC scanner, reference-counted `AndroidSensorConnectionManager`, `GattSensorLink` + GATT queue + reconnect backoff, capture log, Hilt bindings | common, domain:repository, domain:calculation |
 | `service:ride-tracking` | Android | `RideTrackingService` (location / connectedDevice foreground service, notification + actions), `ServiceRideSessionController` + Hilt binding | common, core:tracking, domain:repository |
 | `core:tracking` | JVM | `RideTrackingEngine` state machine, batching, recovery, sensor connections and samples | model, domain:repository, domain:calculation, common |
-| `domain:calculation` | JVM | Haversine, GPS filtering (`GpsTrackProcessor`), speed, movement, max speed, elevation; CSC decoder and revolution processors; `RideMetricsProcessor` (GPS / sensor / hybrid accounting) | model |
+| `domain:calculation` | JVM | Haversine, GPS filtering (`GpsTrackProcessor`), speed, movement, max speed, elevation; CSC decoder and revolution processors; `RideMetricsProcessor` (GPS / sensor / hybrid accounting); route shape for drawing (`RouteShapeBuilder`) and ride chart series (`RideChartsBuilder`) | model |
 | `domain:analytics` | JVM | Local-calendar periods, weighted totals, progress report, goals, personal records | model |
 | `domain:repository` | JVM | Repository interfaces, `LocationProvider`, `MonotonicClock`, `RideSessionController`, `CalendarSource`, `ExportDocumentSink`, sensor ports (`SensorScanner`, `SensorConnectionManager`, `BluetoothAvailabilityProvider`) | model |
-| `domain:usecase` | JVM | Use cases (incl. progress, home summary, export planning and writing) | domain:repository, domain:calculation, domain:analytics, core:export, common |
+| `domain:usecase` | JVM | Use cases (incl. progress, home summary, ride history, ride details, delete, export planning and writing) | domain:repository, domain:calculation, domain:analytics, core:export, common |
 | `feature:home` | Android/Compose | Home dashboard | design-system, usecase |
 | `feature:ride-setup` | Android/Compose | Ride preparation (GPS readiness, permission flow, wheel circumference) | 〃 + core:permissions |
 | `feature:live-ride` | Android/Compose | Live dashboard, finish confirmation, ride summary | 〃 |
-| `feature:ride-history` | Android/Compose | History list | 〃 |
+| `feature:ride-history` | Android/Compose | History list with 7 days / 30 days / All / date-range filters, grouped by month | 〃 |
+| `feature:ride-details` | Android/Compose | Ride details: metrics, route shape (no map), speed / altitude / cadence charts, export, delete | 〃 |
 | `feature:progress` | Android/Compose | Daily/weekly/monthly analytics, goals, distance and speed charts, records | 〃 |
 | `feature:export` | Android/Compose | Export format/scope selection, plan preview, SAF create-document flow | 〃 |
 | `feature:settings` | Android/Compose | Profile + Settings | 〃 |
@@ -54,7 +55,7 @@ Single-activity Compose app, MVVM + Clean Architecture, Gradle multi-module, Hil
 
 ### Planned
 
-See DECISIONS.md D-003 for the milestone in which each is introduced: `core:map-contract`, `feature:ride-details`.
+`core:map-contract` arrives with the map provider decision (DECISIONS O-1, still open; D-037).
 
 `domain:calculation` and `core:tracking` are pure Kotlin, so the whole GPS pipeline and ride lifecycle are unit-tested on the JVM with fakes and virtual time (D-014). The CSC decoding and hybrid accounting live there too (M7), so only GATT plumbing needs Android.
 

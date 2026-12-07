@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="details_title">Ride</string>
+    <string name="details_back">Back</string>
+    <string name="details_export">Export this ride</string>
+    <string name="details_delete">Delete ride</string>
+    <string name="details_time_range">%1$s – %2$s</string>
+    <string name="details_interrupted">Interrupted</string>
+    <string name="details_interrupted_note">Recording stopped unexpectedly. Everything saved up to that point is kept.</string>
+    <string name="details_recording">Recording</string>
+    <string name="details_not_found_title">Ride not found</string>
+    <string name="details_not_found_message">This ride no longer exists. It may have been deleted.</string>
+
+    <string name="details_distance">Distance</string>
+    <string name="details_moving_time">Moving time</string>
+    <string name="details_average_speed">Avg speed</string>
+    <string name="details_max_speed">Max speed</string>
+    <string name="details_elapsed_time">Elapsed time</string>
+    <string name="details_elevation_gain">Elevation gain</string>
+    <string name="details_unit_meters">m</string>
+    <string name="details_unit_rpm">rpm</string>
+
+    <string name="details_route">Route</string>
+    <string name="details_no_route">No GPS route was recorded for this ride.</string>
+    <string name="details_no_route_sensors">No route: this ride was recorded with sensors only.</string>
+    <string name="details_route_start">Start</string>
+    <string name="details_route_end">End</string>
+    <plurals name="details_route_segments">
+        <item quantity="one">%d stretch</item>
+        <item quantity="other">%d stretches</item>
+    </plurals>
+    <string name="details_route_note">Route shape to scale, north up, without a map. %1$s: a new stretch starts after a pause or a GPS gap, and no line is drawn across one.</string>
+    <string name="details_route_description">Route shape, about %1$s km across, %2$s</string>
+
+    <string name="details_speed_chart">Speed</string>
+    <string name="details_elevation_chart">Altitude</string>
+    <string name="details_cadence_chart">Cadence</string>
+    <string name="details_chart_description">%1$s over %2$s of riding time: lowest %3$s, highest %4$s. Gaps are pauses or missing data.</string>
+    <string name="details_speed_source_gps">From GPS. Averaged over short intervals; gaps are pauses or missing data.</string>
+    <string name="details_speed_source_sensor">From the speed sensor. Averaged over short intervals; gaps are pauses or missing data.</string>
+    <string name="details_speed_source_mixed">From the speed sensor, and from GPS while the sensor was not reporting.</string>
+    <string name="details_elevation_note">Raw GPS altitude, averaged over short intervals. Elevation gain above uses filtered values.</string>
+    <string name="details_cadence_note">From the cadence sensor, including time spent coasting (0 rpm).</string>
+    <string name="details_no_charts">No speed, altitude or cadence data was recorded for this ride.</string>
+
+    <string name="details_recording_info">Recorded with</string>
+    <string name="details_tracking_mode">Tracking mode</string>
+    <string name="details_mode_gps">GPS</string>
+    <string name="details_mode_sensors">Sensors only</string>
+    <string name="details_mode_hybrid">GPS and sensors</string>
+    <string name="details_gps_points">GPS points</string>
+    <string name="details_sensor_samples">Sensor samples</string>
+
+    <string name="details_delete_title">Delete this ride?</string>
+    <string name="details_delete_message">The ride, its route and its sensor data are removed from this phone. This cannot be undone. Export it first if you want to keep a copy.</string>
+    <string name="details_delete_confirm">Delete</string>
+    <string name="details_cancel">Cancel</string>
+    <string name="details_delete_recording">This ride is still being recorded and cannot be deleted.</string>
+    <string name="details_delete_failed">The ride could not be deleted. Please try again.</string>
+</resources>

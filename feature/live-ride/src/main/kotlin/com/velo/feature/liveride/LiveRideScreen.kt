@@ -67,6 +67,7 @@ import java.util.UUID
 internal fun LiveRideRoute(
     onDone: () -> Unit,
     onOpenRideSetup: () -> Unit,
+    onViewRide: (String) -> Unit,
     viewModel: LiveRideViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +87,10 @@ internal fun LiveRideRoute(
             onDone()
         },
         onOpenRideSetup = onOpenRideSetup,
+        onViewRide = { id ->
+            viewModel.dismissSummary()
+            onViewRide(id)
+        },
     )
 }
 
@@ -98,6 +103,7 @@ internal fun LiveRideScreen(
     onDone: () -> Unit,
     onOpenRideSetup: () -> Unit,
     modifier: Modifier = Modifier,
+    onViewRide: ((String) -> Unit)? = null,
 ) {
     when (uiState) {
         LiveRideUiState.Loading -> Unit
@@ -111,7 +117,7 @@ internal fun LiveRideScreen(
             },
         )
         is LiveRideUiState.Riding -> RidingDashboard(uiState, onPause, onResume, onFinish, modifier)
-        is LiveRideUiState.Finished -> RideSummary(uiState, onDone, modifier)
+        is LiveRideUiState.Finished -> RideSummary(uiState, onDone, onViewRide, modifier)
     }
 }
 
@@ -250,7 +256,7 @@ private fun RidingDashboard(
 }
 
 @Composable
-private fun RideSummary(state: LiveRideUiState.Finished, onDone: () -> Unit, modifier: Modifier) {
+private fun RideSummary(state: LiveRideUiState.Finished, onDone: () -> Unit, onViewRide: ((String) -> Unit)?, modifier: Modifier) {
     val ride = state.ride
     val units = state.unitSystem
     val spacing = VeloTheme.spacing
@@ -281,6 +287,11 @@ private fun RideSummary(state: LiveRideUiState.Finished, onDone: () -> Unit, mod
             ),
         )
         VeloPrimaryButton(text = stringResource(R.string.live_done), onClick = onDone)
+        onViewRide?.let { view ->
+            OutlinedButton(onClick = { view(ride.id.toString()) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.live_view_details))
+            }
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.velo.feature.export
 
+import androidx.lifecycle.SavedStateHandle
 import com.velo.core.common.testing.MainDispatcherRule
 import com.velo.core.model.CalendarContext
 import com.velo.core.model.MeasurementSource
@@ -45,7 +46,8 @@ class ExportViewModelTest {
     private val sink = FakeExportDocumentSink()
     private val calendar = FakeCalendarSource(CalendarContext(Instant.parse("2026-06-10T10:00:00Z").atZone(ZoneId.of("Europe/Berlin")), DayOfWeek.MONDAY))
 
-    private fun vm() = ExportViewModel(
+    private fun vm(saved: SavedStateHandle = SavedStateHandle()) = ExportViewModel(
+        saved,
         ObserveExportableRidesUseCase(repo),
         ObserveUserPreferencesUseCase(FakeUserPreferencesRepository()),
         PlanExportUseCase(repo, calendar),
@@ -127,5 +129,17 @@ class ExportViewModelTest {
         vm.uiState.first { it.plan != null }
         vm.onDocumentChosen("content://doc/2")
         assertEquals(ExportMessage.Failed, vm.uiState.first { it.message != null }.message)
+    }
+
+    @Test
+    fun `opened from ride details the ride is preselected`() = runTest {
+        add("2026-06-01T07:30:00Z", points = 4)
+        val chosen = add("2026-06-02T07:30:00Z", points = 2)
+        val vm = vm(SavedStateHandle(mapOf(ExportViewModel.ARG_RIDE_ID to chosen.id.toString())))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        val state = vm.uiState.first { it.plan != null }
+        assertEquals(ScopeType.SINGLE_RIDE, state.selection.scopeType)
+        assertEquals(listOf(chosen.id), state.plan!!.rides.map { it.id })
+        assertEquals(ScopeType.ALL, vm(SavedStateHandle(mapOf(ExportViewModel.ARG_RIDE_ID to "not-a-uuid"))).uiState.value.selection.scopeType)
     }
 }

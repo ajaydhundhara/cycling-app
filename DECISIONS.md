@@ -117,7 +117,7 @@ There is no map (no provider yet, O-1). `core:map-contract` is **not** created i
 
 ## D-025 Milestones 5 and 6 skipped; M7 implemented before them — Accepted (user request)
 
-The user asked for M7 directly after M4. History & details (M5) and Analytics (M6) were **not started** at that point. M6 was delivered afterwards together with M8's export scope (D-031–D-036); M5 is still not started. Nothing in M7 depends on them. Sensor samples are stored, but no screen reads them back yet; that belongs to ride details (M5).
+The user asked for M7 directly after M4. History & details (M5) and Analytics (M6) were **not started** at that point. M6 was delivered afterwards together with M8's export scope (D-031–D-036), and M5 last (D-037–D-039). Nothing in M7 depends on them. Stored sensor samples are now read back by Ride Details (speed and cadence charts).
 
 ## D-026 Sensor capabilities are read or observed, never guessed — Accepted (M7)
 
@@ -155,7 +155,7 @@ Analytics, goals, records, Home and export count **completed and interrupted** r
 
 ## D-033 Charts are dependency-free Canvas components — Accepted (M6), resolves O-4
 
-`SimpleBarChart` (now with a dashed goal line and a scale label) and the new `SimpleLineChart` (gaps for missing values) cover the distance and speed charts. Vico is **not** adopted. Two simple chart types do not justify a dependency, and owning them keeps full control of accessibility: each chart is one node whose description reads every value. Revisit if ride details (M5) need zoomable or multi-series charts.
+`SimpleBarChart` (now with a dashed goal line and a scale label) and the new `SimpleLineChart` (gaps for missing values) cover the distance and speed charts. Vico is **not** adopted. Two simple chart types do not justify a dependency, and owning them keeps full control of accessibility: each chart is one node whose description reads every value. Revisit if ride details (M5) need zoomable or multi-series charts. M5 added one more own component, `TimeSeriesChart`, rather than a library (D-039).
 
 ## D-034 Export architecture — Accepted (M8)
 
@@ -186,7 +186,38 @@ The request listed GPX, both CSVs and SAF for M8. The plan's other M8 items are 
 - targetSdk review (O-5);
 - full device regression.
 
-Because ride details (M5) still do not exist, Home's recent rides are not clickable; they previously led to the empty History tab. The History placeholder no longer claims "No rides recorded" and points to Progress and Export instead.
+Because ride details (M5) still did not exist, Home's recent rides were made not clickable and the History placeholder pointed to Progress and Export. **Superseded by M5**: recent rides open Ride Details and History is the real list.
+
+## D-037 Route preview without a map; map provider still open — Accepted (M5), O-1 stays open
+
+The plan put the map provider decision (O-1) in M5. It is **not** taken here: it changes dependencies, permissions (network for tiles) and privacy, and it is the user's call. Ride Details instead draws the stored route as a **shape**, to scale and north up, on a plain Canvas (`RouteShapeBuilder` in `domain:calculation`, `RouteCanvas` in `feature:ride-details`):
+- local equirectangular projection in metres around the route's centre latitude; a route crossing ±180° longitude is unwrapped;
+- one line per stored segment, so nothing is drawn across a pause or a GPS gap; start and end are marked, with a text legend;
+- Douglas–Peucker simplification to at most 800 drawn points, keeping every segment's first and last point;
+- sensors-only rides say there is no route; nothing is invented.
+
+`core:map-contract` is still not created: it arrives with a provider. When one is chosen, the route shape can stay as the offline fallback. The History list shows no per-ride route thumbnail: it would load every ride's points to draw the list.
+
+## D-038 History and ride details rules — Accepted (M5)
+
+- **Which rides**: completed and interrupted (as in analytics and export, D-031); a ride still being recorded never appears.
+- **Filters** are local calendar dates in the current zone, by the ride's start date: 7 days = today and the 6 days before; 30 days = today and the 29 before; All; a custom inclusive range (reversed ranges are swapped). The filter survives process death.
+- The list is newest first, grouped by local month, with weighted totals for the filter (D-032 rules).
+- **Delete** asks for confirmation, then removes the ride, its points and its sensor samples (database cascade). It is refused for a ride that is active, paused or still the recovery target. There is no undo; the dialog suggests exporting first.
+- **Export from details** opens Export with that ride preselected (`ExportDestination(rideId)`); format choice stays on the Export screen.
+- Finishing a ride offers "View ride details", which opens the ride on top of the History tab, so Back lands on the list.
+
+## D-039 Ride charts — Accepted (M5), deviates from the plan
+
+The plan listed Vico charts for speed, elevation, cadence and heart rate. Delivered:
+- An own `TimeSeriesChart` (design system), consistent with D-033: one accessibility node with a spoken summary (time span, lowest and highest value).
+- The x axis is **elapsed time since start**, split into 120 equal buckets, each the average of the samples in it. A bucket without samples is a **gap** (pauses, GPS gaps, sensor dropouts), never zero.
+- **Speed**: sensor speed where a sensor reported in the bucket, otherwise GPS (the fix's speed, or the speed from the previous point of the same segment). The source is stated under the chart. Values outside 0–40 m/s are dropped.
+- **Altitude**: raw GPS altitude, labelled as such; the elevation-gain tile keeps the filtered value.
+- **Cadence**: sensor cadence including coasting zeros (0–250 rpm).
+- **Heart rate**: not shown. No heart-rate data is recorded (D-030).
+- Charts without data are left out, and a ride with none says so.
+- History cards show date, start time, distance, moving time, weighted average speed, interrupted status and non-GPS tracking mode. Max speed and a route thumbnail are on Ride Details only.
 
 ---
 
@@ -194,7 +225,7 @@ Because ride details (M5) still do not exist, Home's recent rides are not clicka
 
 | ID | Question | Recommendation |
 |---|---|---|
-| O-1 | **Map provider** (Google Maps SDK vs MapLibre + offline tiles). | Defer until M5. MapLibre fits offline-first and avoids a Google API key; Google Maps gives better default tiles but needs network and Play Services. |
+| O-1 | **Map provider** (Google Maps SDK vs MapLibre + offline tiles). | **Still open after M5**: Ride Details draws a provider-independent route shape (D-037). MapLibre fits offline-first and avoids a Google API key; Google Maps gives better default tiles but needs network and Play Services. Either needs the `INTERNET` permission, which D-008 rules out, unless tiles are bundled or D-008 is revisited. |
 | O-2 | **Devices without Google Play Services.** Spec fixes `FusedLocationProviderClient`, which needs GMS. | Still open: M3 ships Fused only. A platform `LocationManager` fallback can be added behind the same `LocationProvider` interface without touching the engine. Needs approval since it extends a fixed decision. On a GMS-less device, `start()` currently fails with `LocationUnavailable`. |
 | O-3 | **Application ID.** Using `com.velo.cycling` (debug: `.debug` suffix). | Confirm before first store upload — it cannot change afterwards. |
 | O-4 | ~~Chart library~~ | Resolved by D-033 (own Canvas charts; Vico not adopted for now). |

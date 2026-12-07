@@ -12,6 +12,8 @@ import com.velo.feature.home.navigation.homeScreen
 import com.velo.feature.liveride.navigation.liveRideScreen
 import com.velo.feature.liveride.navigation.navigateToLiveRide
 import com.velo.feature.progress.navigation.progressScreen
+import com.velo.feature.ridedetails.navigation.navigateToRideDetails
+import com.velo.feature.ridedetails.navigation.rideDetailsScreen
 import com.velo.feature.ridehistory.navigation.rideHistoryScreen
 import com.velo.feature.ridesetup.navigation.rideSetupScreen
 import com.velo.feature.sensormanagement.navigation.navigateToSensorManagement
@@ -34,8 +36,7 @@ fun VeloNavHost(
         homeScreen(
             onStartRide = { onNavigateToTopLevel(TopLevelDestination.RIDE) },
             onEditGoals = { navController.navigateToSettings() },
-            // Ride Details is Milestone 5 (not built yet): recent rides are not clickable until then.
-            onOpenRide = null,
+            onOpenRide = { navController.navigateToRideDetails(it) },
         )
         rideSetupScreen(
             onRideStarted = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) },
@@ -45,8 +46,17 @@ fun VeloNavHost(
         liveRideScreen(
             onDone = { onNavigateToTopLevel(TopLevelDestination.HOME) },
             onOpenRideSetup = { onNavigateToTopLevel(TopLevelDestination.RIDE) },
+            // The finished ride opens on top of History, so Back lands on the ride list.
+            onViewRide = { id ->
+                onNavigateToTopLevel(TopLevelDestination.HISTORY)
+                navController.navigateToRideDetails(id)
+            },
         )
-        rideHistoryScreen()
+        rideHistoryScreen(onOpenRide = { navController.navigateToRideDetails(it) })
+        rideDetailsScreen(
+            onBack = { navController.popBackStack() },
+            onExportRide = { navController.navigateToExport(rideId = it) },
+        )
         progressScreen()
         profileScreen(
             onOpenSettings = { navController.navigateToSettings() },

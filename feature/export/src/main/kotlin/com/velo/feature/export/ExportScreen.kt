@@ -22,8 +22,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.IosShare
-import androidx.compose.material3.DateRangePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,10 +32,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.velo.core.common.MetricFormatter
+import com.velo.core.designsystem.component.DateRangePickerDialog
 import com.velo.core.designsystem.component.SectionHeader
 import com.velo.core.designsystem.component.VeloCard
 import com.velo.core.designsystem.component.VeloPrimaryButton
@@ -69,7 +66,6 @@ import com.velo.domain.usecase.ExportFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -166,8 +162,11 @@ internal fun ExportScreen(state: ExportUiState, actions: ExportActions, modifier
         ExportContent(state, actions, onChooseDates = { showRangePicker = true }, Modifier.padding(padding))
     }
     if (showRangePicker) {
-        RangePickerDialog(
+        DateRangePickerDialog(
             initial = state.selection.range,
+            title = stringResource(R.string.export_date_picker_title),
+            confirmLabel = stringResource(R.string.export_ok),
+            dismissLabel = stringResource(R.string.export_cancel),
             onDismiss = { showRangePicker = false },
             onConfirm = { first, last ->
                 showRangePicker = false
@@ -321,32 +320,6 @@ private fun Choice(title: String, description: String?, selected: Boolean, onCli
             Text(title, style = MaterialTheme.typography.bodyLarge, color = VeloTheme.colors.textPrimary)
             description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = VeloTheme.colors.textSecondary) }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RangePickerDialog(initial: Pair<LocalDate, LocalDate>?, onDismiss: () -> Unit, onConfirm: (LocalDate, LocalDate) -> Unit) {
-    // The Material date picker works in UTC milliseconds at midnight; converting with UTC keeps the
-    // chosen calendar dates exact. They are applied in the user's zone by the export plan.
-    fun LocalDate.millis() = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    fun Long.date() = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
-    val pickerState = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initial?.first?.millis(),
-        initialSelectedEndDateMillis = initial?.second?.millis(),
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            val start = pickerState.selectedStartDateMillis
-            TextButton(enabled = start != null, onClick = {
-                val first = start!!.date()
-                onConfirm(first, pickerState.selectedEndDateMillis?.date() ?: first)
-            }) { Text(stringResource(R.string.export_ok)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.export_cancel)) } },
-    ) {
-        DateRangePicker(state = pickerState, title = { Text(stringResource(R.string.export_date_picker_title), Modifier.padding(16.dp)) })
     }
 }
 

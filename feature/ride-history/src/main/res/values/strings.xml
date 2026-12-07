@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="history_title">History</string>
-    <string name="history_empty_title">Ride history is coming</string>
-    <string name="history_empty_message">The ride list and ride details are a later milestone. Your rides are saved: see Progress for totals and records, or export them from Profile.</string>
+    <string name="history_empty_title">No rides yet</string>
+    <string name="history_empty_message">Rides you record appear here, newest first. Interrupted rides are kept and marked.</string>
+    <string name="history_none_in_period_title">No rides in this period</string>
+    <string name="history_none_in_period_message">Choose a longer period or All to see earlier rides.</string>
+    <string name="history_filter_7_days">7 days</string>
+    <string name="history_filter_30_days">30 days</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_custom">Dates</string>
+    <string name="history_range_value">%1$s – %2$s</string>
+    <string name="history_date_picker_title">Rides that started on</string>
+    <string name="history_ok">OK</string>
+    <string name="history_cancel">Cancel</string>
+    <plurals name="history_ride_count">
+        <item quantity="one">%d ride</item>
+        <item quantity="other">%d rides</item>
+    </plurals>
+    <string name="history_distance">Distance</string>
+    <string name="history_moving_time">Moving time</string>
+    <string name="history_average_speed">Avg speed</string>
+    <string name="history_interrupted">Interrupted</string>
+    <string name="history_mode_sensors">Sensors only</string>
+    <string name="history_mode_hybrid">GPS and sensors</string>
+    <string name="history_ride_description">Ride on %1$s: %2$s, moving time %3$s, average speed %4$s</string>
 </resources>

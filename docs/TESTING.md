@@ -146,6 +146,25 @@ Not covered by automated tests: Android refusing `startForeground` (Robolectric 
 - Importing exported GPX into third-party apps.
 - Time-zone and midnight behaviour on a device.
 
+## 5c. Milestone 5 coverage (history, ride details)
+
+**Execution status (2026-12-07):** all **413** tests pass (`clean … test --no-build-cache`), 0 failures, 0 skipped. 42 tests are new (the old History placeholder test was replaced). `lintDebug`: 0 errors.
+
+| Test | Covers |
+|---|---|
+| `RouteShapeTest` (6) | no valid points → no shape, projection keeps ground proportions (60°N), segments stay separate and invalid points are skipped, **antimeridian crossing**, single point, **10 800-point ride simplified within budget** keeping segment ends and extent |
+| `RideChartsTest` (7) | empty charts without duration or data, **gaps for pauses (no zeros)**, derived GPS speed within a segment but **never across segments**, implausible values dropped, **sensor speed wins, GPS fills dropouts**, coasting cadence counted, sensors-only ride, samples outside the ride ignored |
+| `RideHistoryUseCasesTest` (8) | **7 / 30 days on local dates** (23:59 vs 00:01), interrupted listed and **active excluded**, all and custom ranges (reversed swapped), **local month sections**, **weighted totals**, **time-zone change regroups and moves the window**, "no rides yet" vs "none in this period", details (route, charts, counts), **delete cascades and details then report not found**, sensors-only details end at the last sample, **active / paused / recovery-pending rides are never deleted** |
+| `RideHistoryViewModelTest` (2), `RideHistoryScreenTest` (6) | default filter and switching; custom range kept across process recreation; month headings, weighted summary, spoken ride card opens the ride, interrupted and mode labels, filter chips, custom range label, both empty states, imperial units |
+| `RideDetailsViewModelTest` (4), `RideDetailsScreenTest` (8) | load and **delete after confirmation**; refused while recording (message, no deletion); **database failure reported, ride kept**; missing or malformed id; metrics with weighted average, route description and stretches, chart sources, sensors-only and no-data explanations, **delete dialog cancel/confirm**, export and back actions, no delete/export while recording, snackbar acknowledged once, not-found |
+| `ExportViewModelTest` (+1) | opened from Ride Details: the ride is preselected; a malformed id falls back to all rides |
+| `LiveRideFlowTest` (+1), `NavigationTest` (updated) | **finish → View ride details → Back to History (read from Room) → open → delete → "No rides yet"**, ride gone from Room; History tab empty state |
+
+**Not covered:**
+- How the route shape and charts look on real screens (no screenshot tests; previews only).
+- Performance with thousands of rides or very long rides on a device: History loads all counted rides; Ride Details loads all points and samples of one ride on a background dispatcher.
+- Talkback on a device.
+
 ## 6. Planned (per spec §14)
 
 Unit: HR decoding (deferred, D-030).
@@ -165,3 +184,13 @@ Screen locked · app backgrounded · GPS disabled mid-ride · poor reception (ur
 - Open the GPX in at least two third-party apps.
 - Open the CSVs in a spreadsheet using a comma-decimal locale.
 - Cancel the picker; revoke storage during an export (e.g. remove the SD card): the partial file must be removed.
+
+**History and ride details (M5), not yet run:**
+- Record a GPS ride with a pause and a ride through a tunnel: the route shape shows separate stretches, the speed chart shows gaps.
+- Compare the route shape with the same GPX opened in a mapping app.
+- Hybrid ride with a sensor switched off mid-ride: the speed note says sensor and GPS; cadence gap while off.
+- Sensors-only ride: no route, speed and cadence charts.
+- Filters around local midnight and after a time-zone change; Dates filter in a Sunday-week locale.
+- Delete a ride; confirm Home, Progress and Export no longer include it.
+- History with several hundred rides: scrolling stays smooth.
+- TalkBack: ride cards, charts and the route are read as one phrase each.

@@ -12,6 +12,7 @@ data object LiveRideDestination
 
 fun NavController.navigateToLiveRide(navOptions: NavOptions? = null) = navigate(LiveRideDestination, navOptions)
 
-fun NavGraphBuilder.liveRideScreen(onDone: () -> Unit, onOpenRideSetup: () -> Unit) {
-    composable<LiveRideDestination> { LiveRideRoute(onDone = onDone, onOpenRideSetup = onOpenRideSetup) }
+/** @param onViewRide opens the details of the ride just finished (UUID string). */
+fun NavGraphBuilder.liveRideScreen(onDone: () -> Unit, onOpenRideSetup: () -> Unit, onViewRide: (String) -> Unit) {
+    composable<LiveRideDestination> { LiveRideRoute(onDone = onDone, onOpenRideSetup = onOpenRideSetup, onViewRide = onViewRide) }
 }

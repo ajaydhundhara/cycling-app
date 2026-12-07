@@ -58,6 +58,8 @@ Longest ride, longest moving time, fastest average speed, top speed, most elevat
 
 - **Progress**: period selector; summary (distance, rides, moving time, weighted average speed, elevation, average per ride, previous period); goals; distance chart with goal line; average-speed chart; records.
 - **Home**: today, this week by day, daily goal, latest rides.
+- **History** (M5): totals of the filtered rides and each ride's average, with the same rules (counted statuses, local start date, weighted average). See DECISIONS D-038.
+- **Ride Details** (M5): the ride's average is recomputed as distance ÷ moving time ("–" without moving time), like everywhere else.
 - Charts are dependency-free Canvas components with a full spoken description (D-033).
 
 ## 8. Tests

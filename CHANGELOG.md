@@ -4,6 +4,20 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestone 5 (ride history and details)
+- History list (`feature:ride-history`): filters 7 days, 30 days, All and a date range on local calendar dates; rides newest first by local month; weighted totals; interrupted rides marked; rides still recording excluded. Filter kept across process death.
+- `feature:ride-details` (new): metrics (weighted average speed), the route drawn to scale from stored points without a map, speed / altitude / cadence charts over elapsed time with gaps for pauses and missing data, recording info, export this ride, delete with confirmation.
+- `domain:calculation`: `RouteShapeBuilder` (local projection, antimeridian, segment-preserving Douglas–Peucker) and `RideChartsBuilder` (time buckets; sensor speed with GPS fallback; plausibility limits).
+- Use cases: observe ride history, observe ride details, delete ride (refused for a ride still recording or pending recovery).
+- Design system: `TimeSeriesChart`; `DateRangePickerDialog` (now shared with Export).
+- Tests: 42 new (413 total), including local-date filters, time-zone change, interrupted and active rides, deletion cascade and refusal, route simplification and antimeridian, chart gaps, and an end-to-end finish → details → history → delete flow.
+
+### Changed (M5)
+- Home's recent rides open Ride Details again.
+- The finish summary offers "View ride details", opened on top of History.
+- Export can open with one ride preselected (`ExportDestination(rideId)`).
+- Decisions D-037–D-039. **O-1 (map provider) is still open**: not decided in M5.
+
 ### Added: Milestones 6 and 8 (analytics, goals, records, GPX/CSV export)
 - `domain:analytics` (new):
   - Daily, weekly and monthly periods in the local calendar: locale week start, DST-safe days, rides regrouped after a time-zone change, rides attributed to their local start date.
