@@ -1,7 +1,31 @@
+import java.util.Properties
+
 plugins {
     id("velo.android.application")
     id("velo.hilt")
     alias(libs.plugins.kotlin.serialization)
+}
+
+/**
+ * Release signing (docs/RELEASE.md). The key never enters the repository: it is described by
+ * `keystore.properties` in the project root (git-ignored), or by the file named with
+ * `-Pvelo.signing.properties=/path/to/file`. Without that file the release build is unsigned.
+ * An incomplete file fails the build instead of silently producing an unsigned release.
+ */
+val releaseSigning: Properties? = run {
+    val path = providers.gradleProperty("velo.signing.properties").orNull
+    val file = if (path != null) file(path) else rootProject.file("keystore.properties")
+    if (path != null && !file.isFile) throw GradleException("Signing properties not found: $file")
+    val text = providers.fileContents(rootProject.layout.projectDirectory.file(file.absolutePath)).asText.orNull
+        ?: return@run null
+    Properties().apply { load(text.reader()) }.also { props ->
+        val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").filter { props.getProperty(it).isNullOrBlank() }
+        if (missing.isNotEmpty()) throw GradleException("$file is missing: ${missing.joinToString()}")
+        // A relative storeFile is resolved against the properties file's folder.
+        val store = File(props.getProperty("storeFile")).let { if (it.isAbsolute) it else File(file.parentFile, it.path) }
+        if (!store.isFile) throw GradleException("Keystore not found: $store (from $file)")
+        props.setProperty("storeFile", store.absolutePath)
+    }
 }
 
 android {
@@ -13,6 +37,17 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        releaseSigning?.let { props ->
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -22,7 +57,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signing is configured in Milestone 8 (release). Until then release builds are unsigned.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

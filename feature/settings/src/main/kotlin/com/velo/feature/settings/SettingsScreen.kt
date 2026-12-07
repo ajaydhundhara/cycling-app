@@ -1,5 +1,7 @@
 package com.velo.feature.settings
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.GpsFixed
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.IosShare
@@ -36,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,6 +60,7 @@ internal fun SettingsRoute(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     SettingsScreen(
         state = state,
         onBack = onBack,
@@ -65,6 +70,11 @@ internal fun SettingsRoute(
             onThemeChange = viewModel::setTheme,
             onUnitSystemChange = viewModel::setUnitSystem,
             onKeepScreenAwakeChange = viewModel::setKeepScreenAwake,
+            onHighContrastRideChange = viewModel::setHighContrastRide,
+            onOpenLocationSettings = {
+                // The system's location switch and accuracy options; some devices have no such screen.
+                runCatching { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            },
             onEditGoal = viewModel::openGoalEditor,
             onGoalInputChange = viewModel::onGoalInputChange,
             onSaveGoal = viewModel::saveGoal,
@@ -77,6 +87,8 @@ internal data class SettingsActions(
     val onThemeChange: (ThemePreference) -> Unit = {},
     val onUnitSystemChange: (UnitSystem) -> Unit = {},
     val onKeepScreenAwakeChange: (Boolean) -> Unit = {},
+    val onHighContrastRideChange: (Boolean) -> Unit = {},
+    val onOpenLocationSettings: () -> Unit = {},
     val onEditGoal: (GoalPeriod) -> Unit = {},
     val onGoalInputChange: (String) -> Unit = {},
     val onSaveGoal: () -> Unit = {},
@@ -133,7 +145,6 @@ private fun SettingsContent(state: SettingsUiState, actions: SettingsActions, mo
     val spacing = VeloTheme.spacing
     val prefs = state.preferences
     val unit = MetricFormatter.distanceUnit(prefs.unitSystem)
-    val comingSoon = stringResource(R.string.coming_soon)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = spacing.screenHorizontal, vertical = spacing.lg),
@@ -190,7 +201,19 @@ private fun SettingsContent(state: SettingsUiState, actions: SettingsActions, mo
                     checked = prefs.keepScreenAwakeDuringRide,
                     onCheckedChange = actions.onKeepScreenAwakeChange,
                 )
-                SettingsRow(title = stringResource(R.string.settings_gps), supporting = comingSoon, icon = Icons.Outlined.GpsFixed, enabled = false)
+                SettingsSwitchRow(
+                    title = stringResource(R.string.settings_high_contrast),
+                    supporting = stringResource(R.string.settings_high_contrast_desc),
+                    icon = Icons.Outlined.Contrast,
+                    checked = prefs.highContrastRide,
+                    onCheckedChange = actions.onHighContrastRideChange,
+                )
+                SettingsRow(
+                    title = stringResource(R.string.settings_gps),
+                    supporting = stringResource(R.string.settings_gps_desc),
+                    icon = Icons.Outlined.GpsFixed,
+                    onClick = actions.onOpenLocationSettings,
+                )
                 SettingsRow(
                     title = stringResource(R.string.settings_sensors),
                     supporting = stringResource(R.string.settings_sensors_desc),

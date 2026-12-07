@@ -138,6 +138,7 @@ private fun SummaryCard(report: ProgressReport, units: UnitSystem, locale: Local
     val distance = MetricFormatter.distance(totals.distanceMeters, units, locale)
     val speed = totals.averageSpeedMps?.let { MetricFormatter.speed(it, units, locale) }
     val perRide = totals.averageDistancePerRideMeters?.let { MetricFormatter.distance(it, units, locale) }
+    val elevation = MetricFormatter.elevation(totals.elevationGainMeters, units, locale)
     VeloCard(Modifier.fillMaxWidth()) {
         SectionHeader(
             title = stringResource(
@@ -164,8 +165,8 @@ private fun SummaryCard(report: ProgressReport, units: UnitSystem, locale: Local
         Row(Modifier.fillMaxWidth().padding(top = spacing.md), horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             MetricTile(
                 stringResource(R.string.progress_metric_elevation),
-                String.format(locale, "%.0f", totals.elevationGainMeters),
-                "m",
+                elevation.value,
+                elevation.unit,
                 Modifier.weight(1f),
                 VeloTheme.metricTypography.small,
             )
@@ -304,7 +305,7 @@ private fun RecordsCard(report: ProgressReport, units: UnitSystem, locale: Local
         r.longestMovingTime?.let { add(Triple(R.string.progress_record_longest_time, MetricFormatter.duration(it.value.toLong()), rideDate(it))) }
         r.fastestAverageSpeed?.let { add(Triple(R.string.progress_record_fastest_avg, speedText(it.value), rideDate(it))) }
         r.topSpeed?.let { add(Triple(R.string.progress_record_top_speed, speedText(it.value), rideDate(it))) }
-        r.mostElevationGain?.let { add(Triple(R.string.progress_record_elevation, String.format(locale, "%.0f m", it.value), rideDate(it))) }
+        r.mostElevationGain?.let { add(Triple(R.string.progress_record_elevation, MetricFormatter.elevation(it.value, units, locale).let { e -> "${e.value} ${e.unit}" }, rideDate(it))) }
         r.bestDay?.let { add(Triple(R.string.progress_record_best_day, distanceText(it.distanceMeters), period(it))) }
         r.bestWeek?.let { add(Triple(R.string.progress_record_best_week, distanceText(it.distanceMeters), period(it))) }
         r.bestMonth?.let { add(Triple(R.string.progress_record_best_month, distanceText(it.distanceMeters), period(it))) }

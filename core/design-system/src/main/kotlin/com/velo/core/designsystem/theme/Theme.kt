@@ -8,15 +8,25 @@ import androidx.compose.runtime.ReadOnlyComposable
 
 /**
  * VELO theme. Brand colours are fixed (no dynamic colour) so outdoor contrast
- * is predictable across devices.
+ * is predictable across devices. [highContrast] switches to the pure black / white palette
+ * used by the ride dashboard in sunlight (DECISIONS D-040).
  */
 @Composable
 fun VeloTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val extended = if (darkTheme) DarkExtendedColors else LightExtendedColors
+    val colorScheme = when {
+        highContrast -> if (darkTheme) HighContrastDarkColorScheme else HighContrastLightColorScheme
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    }
+    val extended = when {
+        highContrast -> if (darkTheme) HighContrastDarkExtendedColors else HighContrastLightExtendedColors
+        darkTheme -> DarkExtendedColors
+        else -> LightExtendedColors
+    }
     CompositionLocalProvider(
         LocalVeloColors provides extended,
         LocalVeloMetricTypography provides DefaultMetricTypography,

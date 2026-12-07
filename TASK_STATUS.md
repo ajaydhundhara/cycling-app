@@ -1,6 +1,6 @@
 # Task Status
 
-Last updated: 2026-12-07 · Current milestone: **5 — Ride History & Details (complete, build-verified, awaiting review; not verified on a device; map provider still undecided)**
+Last updated: 2026-12-07 · Current milestone: **8 — Release items (build-verified, awaiting review; battery profiling and device regression not done: no device)**
 
 | Milestone | Status |
 |---|---|
@@ -11,7 +11,26 @@ Last updated: 2026-12-07 · Current milestone: **5 — Ride History & Details (c
 | 5. Ride History & Details | ✅ Complete — awaiting review (not verified on a device; **no map**, O-1 open, D-037) |
 | 6. Analytics | ✅ Complete — awaiting review (not verified on a device) |
 | 7. Bluetooth | ✅ Complete — awaiting review (**no real-sensor verification**) |
-| 8. Export & Release | ◐ Export complete — awaiting review; release items not done (D-036) |
+| 8. Export & Release | ◐ Complete except device-dependent items — awaiting review (battery profiling, device regression, targetSdk 37 not done; D-036, D-042) |
+
+## Milestone 8 release items checklist
+
+- [x] Contrast audit: four palette colours corrected to reach WCAG AA, enforced by `ContrastTest` for all text and container pairs (D-040)
+- [x] High-contrast ride screen (≥ 7:1, pure black/white, outlined cards), toggle on the dashboard and in Settings, saved in DataStore (D-040)
+- [x] Release signing from `keystore.properties` (not committed); unsigned without it; incomplete file fails the build (D-041)
+- [x] Signing verified with a **throwaway key only**: APK (v2 scheme) and AAB verify
+- [x] R8: route serializers kept (checked in the mapping); no missing-class rules
+- [x] targetSdk desk review for Android 17: kept at 36, which meets the current Play requirement (D-042)
+- [x] Static battery review; notification reposts deduplicated (docs/BATTERY.md)
+- [x] Polish: tab highlighted on detail screens, elevation in feet for imperial, Location settings row, all remaining compiler warnings fixed (D-043)
+- [x] Tests: **424 passing, 0 failing, 0 skipped** (11 new); no Kotlin compiler warnings; lint 0 errors, 6 warnings (version / SDK notices)
+- [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors), no build cache
+- [x] Docs: RELEASE.md, BATTERY.md (new); DECISIONS D-040–D-043, O-5; UI_UX; TESTING §5d; IMPLEMENTATION_PLAN; README; CHANGELOG
+- [ ] **Battery profiling: not done** (no device). Protocol: BATTERY.md §3. No drain figure is claimed.
+- [ ] **Device regression: not done** (no device). Checklist: RELEASE.md §5, TESTING.md §7.
+- [ ] **Signed release build never installed or launched.**
+- [ ] targetSdk 37: not raised until run on Android 17 (O-5).
+- [ ] High contrast not checked in sunlight on a real screen.
 
 ## Milestone 5 checklist
 
@@ -32,7 +51,7 @@ Last updated: 2026-12-07 · Current milestone: **5 — Ride History & Details (c
 Known limitations:
 - History loads every counted ride and Ride Details loads all points and samples of one ride; neither is paged. Not profiled with very large histories.
 - Altitude chart uses raw GPS altitude (labelled); the elevation-gain value uses the filtered calculation.
-- The bottom bar highlights no tab while Ride Details is open.
+- ~~The bottom bar highlights no tab while Ride Details is open.~~ Fixed in M8 (D-043).
 
 ## Milestones 6 and 8 checklist
 
@@ -51,7 +70,7 @@ Known limitations:
 - [x] Build verification: `clean`, `assembleDebug`, `assembleRelease` (R8), `test`, `:app:assembleDebugAndroidTest`, `lintDebug` (0 errors), no build cache
 - [x] Docs: ANALYTICS (new), EXPORT (rewritten), ARCHITECTURE, UI_UX, TESTING, IMPLEMENTATION_PLAN, DECISIONS (D-031–D-036; O-4 and O-6 resolved), README, CHANGELOG
 - [ ] **Device verification**: not run. The real file picker, cloud providers, third-party GPX import and midnight/time-zone behaviour were never observed on hardware (protocol in TESTING.md §7).
-- [ ] Plan items for M8 not requested and **not done**: UI polish and high-contrast review, battery profiling, release signing, targetSdk review (O-5), full device regression
+- [x] ~~Plan items for M8 not requested~~: done in the M8 release items delivery above, except battery profiling and device regression
 - [ ] Not done: bulk export to a folder; exporting sensor samples (cadence); frequency and goal-history charts beyond the goal line
 - [x] ~~Milestone 5 not started~~: delivered afterwards (see above).
 

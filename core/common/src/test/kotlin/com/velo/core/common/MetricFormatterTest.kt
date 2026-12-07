@@ -16,6 +16,15 @@ class MetricFormatterTest {
     }
 
     @Test
+    fun `elevation is metres for metric and feet for imperial`() {
+        assertEquals(FormattedMetric("142", "m"), MetricFormatter.elevation(142.0, UnitSystem.METRIC, locale))
+        assertEquals(FormattedMetric("466", "ft"), MetricFormatter.elevation(142.0, UnitSystem.IMPERIAL, locale))
+        assertEquals(FormattedMetric("1000", "ft"), MetricFormatter.elevation(304.8, UnitSystem.IMPERIAL, locale))
+        // Altitudes (chart labels) can be negative and are not clamped.
+        assertEquals(FormattedMetric("-12", "m"), MetricFormatter.elevation(-12.0, UnitSystem.METRIC, locale))
+    }
+
+    @Test
     fun `negative distance and speed clamp to zero`() {
         assertEquals("0.00", MetricFormatter.distance(-5.0, UnitSystem.METRIC, locale).value)
         assertEquals("0.0", MetricFormatter.speed(-1.0, UnitSystem.METRIC, locale).value)

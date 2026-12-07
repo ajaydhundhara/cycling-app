@@ -165,6 +165,26 @@ Not covered by automated tests: Android refusing `startForeground` (Robolectric 
 - Performance with thousands of rides or very long rides on a device: History loads all counted rides; Ride Details loads all points and samples of one ride on a background dispatcher.
 - Talkback on a device.
 
+## 5d. Milestone 8 release items coverage
+
+**Execution status (2026-12-07):** all **424** tests pass (`clean … test --no-build-cache`), 0 failures, 0 skipped; 11 are new. `lintDebug`: 0 errors. No Kotlin compiler warnings.
+
+| Test | Covers |
+|---|---|
+| `ContrastTest` (5, new) | **every text colour on every background, surface and dialog colour ≥ 4.5:1** in light and dark; button and container pairs; **≥ 7:1 in both high-contrast palettes**; high-contrast backgrounds are pure black / white |
+| `ThemeTest` (+1, updated) | corrected palette values; high-contrast palettes selected by `VeloTheme(highContrast = true)` |
+| `DataStoreUserPreferencesRepositoryTest` (updated) | `highContrastRide` round trip |
+| `SettingsViewModelTest` (updated) | high-contrast preference saved |
+| `LiveRideViewModelTest` (+1) | dashboard toggle saves the preference and the Riding state follows it |
+| `LiveRideScreenTest` (+2) | high-contrast dashboard renders with the toggle on; toggle reports the new value |
+| `RideNotificationTest` (+1) | changes the notification does not show give **equal content**, so the service skips the repost |
+| `MetricFormatterTest` (+1) | elevation in metres and feet, negative altitudes not clamped |
+| `NavigationTest` (updated) | Settings keeps the **Profile tab highlighted** |
+
+Build-only checks (not unit tests): signed APK and AAB with a throwaway key verified with `apksigner` and `jarsigner`; an incomplete `keystore.properties` fails the build; no file gives an unsigned build; R8 mapping keeps the route serializers.
+
+**Not covered:** contrast in sunlight on a real screen; the signed release build running; battery drain (docs/BATTERY.md); Android 17 with targetSdk 37.
+
 ## 6. Planned (per spec §14)
 
 Unit: HR decoding (deferred, D-030).
@@ -184,6 +204,8 @@ Screen locked · app backgrounded · GPS disabled mid-ride · poor reception (ur
 - Open the GPX in at least two third-party apps.
 - Open the CSVs in a spreadsheet using a comma-decimal locale.
 - Cancel the picker; revoke storage during an export (e.g. remove the SD card): the partial file must be removed.
+
+**Release (M8), not yet run:** the regression checklist in RELEASE.md §5 on the signed release build, and the battery protocol in BATTERY.md §3.
 
 **History and ride details (M5), not yet run:**
 - Record a GPS ride with a pause and a ride through a tunnel: the route shape shows separate stretches, the speed chart shows gaps.

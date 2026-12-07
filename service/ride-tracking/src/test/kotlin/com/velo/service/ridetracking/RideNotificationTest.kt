@@ -41,6 +41,16 @@ class RideNotificationTest {
     }
 
     @Test
+    fun `changes the notification does not show give equal content so the update is skipped`() {
+        val base = rideNotificationContent(active, UnitSystem.METRIC, null, Locale.US)
+        // Speed, a sub-second elapsed change and a distance change below display precision.
+        val sameText = active.copy(currentSpeedMps = 9.1, elapsedDurationMillis = 2_530_400, distanceMeters = 12_346.0)
+        assertEquals(base, rideNotificationContent(sameText, UnitSystem.METRIC, null, Locale.US))
+        val nextSecond = active.copy(elapsedDurationMillis = 2_531_000)
+        assertTrue(base != rideNotificationContent(nextSecond, UnitSystem.METRIC, null, Locale.US))
+    }
+
+    @Test
     fun `imperial units are respected`() {
         assertEquals("7.67 mi · 42:10", rideNotificationContent(active, UnitSystem.IMPERIAL, null, Locale.US).metrics)
     }

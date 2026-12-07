@@ -106,7 +106,7 @@ Not done:
 - **Recorded fixtures**: all fixtures are synthetic. The capture path exists (BLUETOOTH.md §9).
 - ~~Showing stored sensor samples needs ride details~~: done in M5 (speed and cadence charts).
 
-### M8 Export & release — ◐ export complete; release items not done (D-036)
+### M8 Export & release — ◐ complete except device-dependent items (battery profiling, device regression)
 `core:export` GPX/CSV writers + validation tests · SAF flows (`feature:export`) · UI polish, high-contrast review · battery profiling · R8 release config + signing via `keystore.properties` (not committed) · targetSdk review (O-5) · full regression.
 
 **M8 delivery notes (export scope, as requested).** Done:
@@ -119,12 +119,18 @@ Changes to the plan:
 - One file per export, no `OpenDocumentTree` bulk export (D-034).
 - Extra CSV columns (D-035).
 
-Not done:
-- UI polish and high-contrast review.
-- Battery profiling.
-- Release signing.
-- targetSdk review.
-- Device regression.
+**M8 release items (second delivery).** Done:
+- Contrast audit with palette fixes and a high-contrast ride screen (D-040).
+- Release signing from `keystore.properties`, verified with a throwaway key; R8 checked (D-041, docs/RELEASE.md).
+- targetSdk desk review: kept at 36 (D-042).
+- Static battery review, with one fix: notification updates deduplicated (docs/BATTERY.md).
+- Polish: tab highlighting on detail screens, elevation in feet, Location settings row (D-043).
+
+Not done (need a device):
+- Battery profiling: protocol in docs/BATTERY.md §3.
+- Device regression: checklist in docs/RELEASE.md §5 and TESTING.md §7.
+- Raising targetSdk to 37 (D-042).
+- Launching the signed release build.
 - Trying the picker and cloud providers on a device.
 
 ## 3. Recommended versions (pinned in `gradle/libs.versions.toml`)

@@ -9,6 +9,8 @@ data class UserPreferences(
     val dailyGoalMeters: Double = DEFAULT_DAILY_GOAL_METERS,
     val weeklyGoalMeters: Double = DEFAULT_WEEKLY_GOAL_METERS,
     val keepScreenAwakeDuringRide: Boolean = true,
+    /** Pure black / white ride dashboard for reading in bright sunlight. */
+    val highContrastRide: Boolean = false,
     val preferredTrackingMode: TrackingMode = TrackingMode.GPS_ONLY,
 ) {
     companion object {

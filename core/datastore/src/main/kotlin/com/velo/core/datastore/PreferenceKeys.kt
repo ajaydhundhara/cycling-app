@@ -14,5 +14,6 @@ internal object PreferenceKeys {
     val DAILY_GOAL_METERS = doublePreferencesKey("daily_goal_meters")
     val WEEKLY_GOAL_METERS = doublePreferencesKey("weekly_goal_meters")
     val KEEP_SCREEN_AWAKE = booleanPreferencesKey("keep_screen_awake_during_ride")
+    val HIGH_CONTRAST_RIDE = booleanPreferencesKey("high_contrast_ride")
     val PREFERRED_TRACKING_MODE = stringPreferencesKey("preferred_tracking_mode")
 }

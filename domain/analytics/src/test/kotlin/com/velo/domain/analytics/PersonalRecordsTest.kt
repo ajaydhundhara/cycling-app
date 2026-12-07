@@ -23,10 +23,10 @@ class PersonalRecordsTest {
         val fast = ride(local("2026-05-03T08:00:00"), 30_000.0, 50.0, maxSpeedMps = 16.5, elevationGain = 120.0)
         val r = records(long, fast)
         assertEquals(long.id, r.longestDistance!!.rideId)
-        assertEquals(80_000.0, r.longestDistance!!.value, 0.0)
+        assertEquals(80_000.0, r.longestDistance.value, 0.0)
         assertEquals(long.id, r.longestMovingTime!!.rideId)
         assertEquals(fast.id, r.fastestAverageSpeed!!.rideId)
-        assertEquals(10.0, r.fastestAverageSpeed!!.value, 1e-12)
+        assertEquals(10.0, r.fastestAverageSpeed.value, 1e-12)
         assertEquals(fast.id, r.topSpeed!!.rideId)
         assertEquals(long.id, r.mostElevationGain!!.rideId)
     }

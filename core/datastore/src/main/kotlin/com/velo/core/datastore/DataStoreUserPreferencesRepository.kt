@@ -48,6 +48,10 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[PreferenceKeys.KEEP_SCREEN_AWAKE] = enabled }
     }
 
+    override suspend fun setHighContrastRide(enabled: Boolean) {
+        dataStore.edit { it[PreferenceKeys.HIGH_CONTRAST_RIDE] = enabled }
+    }
+
     override suspend fun setPreferredTrackingMode(mode: TrackingMode) {
         dataStore.edit { it[PreferenceKeys.PREFERRED_TRACKING_MODE] = mode.name }
     }
@@ -60,6 +64,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
             dailyGoalMeters = prefs[PreferenceKeys.DAILY_GOAL_METERS]?.takeIf { it > 0 } ?: defaults.dailyGoalMeters,
             weeklyGoalMeters = prefs[PreferenceKeys.WEEKLY_GOAL_METERS]?.takeIf { it > 0 } ?: defaults.weeklyGoalMeters,
             keepScreenAwakeDuringRide = prefs[PreferenceKeys.KEEP_SCREEN_AWAKE] ?: defaults.keepScreenAwakeDuringRide,
+            highContrastRide = prefs[PreferenceKeys.HIGH_CONTRAST_RIDE] ?: defaults.highContrastRide,
             preferredTrackingMode = prefs[PreferenceKeys.PREFERRED_TRACKING_MODE].toEnumOr(defaults.preferredTrackingMode),
         )
     }

@@ -17,6 +17,8 @@ import com.velo.core.model.TrackingMode
 import com.velo.core.model.TrackingStatus
 import com.velo.core.model.UnitSystem
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,9 +42,10 @@ class LiveRideScreenTest {
         elevationGainMeters = 88.0, isMoving = true, gpsSignal = GpsSignal.GOOD,
     )
 
-    private fun show(state: LiveRideUiState) = compose.setContent {
-        VeloTheme {
+    private fun show(state: LiveRideUiState, dark: Boolean = true) = compose.setContent {
+        VeloTheme(darkTheme = dark) {
             LiveRideScreen(
+                onSetHighContrast = { events += "contrast:$it" },
                 uiState = state,
                 onPause = { events += "pause" },
                 onResume = { events += "resume" },
@@ -96,6 +99,22 @@ class LiveRideScreenTest {
         compose.onNodeWithText("Stopped").assertExists()
         compose.onNodeWithText("No GPS fix. Distance is not counted until the signal returns.").assertExists()
         compose.onNodeWithText("The ride could not be saved. It is paused and nothing is lost; try Finish again.").assertExists()
+    }
+
+    @Test
+    fun highContrastDashboardRendersWithToggleOn() {
+        show(LiveRideUiState.Riding(ride, UnitSystem.METRIC, true, highContrast = true))
+        compose.onNodeWithText("Recording").assertExists()
+        compose.onNodeWithContentDescription("Distance: 12.35 km").assertExists()
+        compose.onNodeWithContentDescription("High contrast").assertIsOn().performClick()
+        assertEquals(listOf("contrast:false"), events)
+    }
+
+    @Test
+    fun highContrastToggleReportsTheNewValue() {
+        show(LiveRideUiState.Riding(ride, UnitSystem.METRIC, true, highContrast = false), dark = false)
+        compose.onNodeWithContentDescription("High contrast").assertIsOff().performClick()
+        assertEquals(listOf("contrast:true"), events)
     }
 
     @Test

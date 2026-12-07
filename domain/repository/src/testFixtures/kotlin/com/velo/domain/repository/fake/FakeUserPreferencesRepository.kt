@@ -19,6 +19,7 @@ class FakeUserPreferencesRepository(initial: UserPreferences = UserPreferences()
     override suspend fun setWeeklyGoalMeters(meters: Double) = state.update { it.copy(weeklyGoalMeters = meters) }
     override suspend fun setKeepScreenAwakeDuringRide(enabled: Boolean) =
         state.update { it.copy(keepScreenAwakeDuringRide = enabled) }
+    override suspend fun setHighContrastRide(enabled: Boolean) = state.update { it.copy(highContrastRide = enabled) }
     override suspend fun setPreferredTrackingMode(mode: TrackingMode) =
         state.update { it.copy(preferredTrackingMode = mode) }
 }

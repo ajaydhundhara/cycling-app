@@ -30,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
@@ -44,6 +45,7 @@ import com.velo.app.R
 import com.velo.app.navigation.TopLevelDestination
 import com.velo.app.navigation.VeloNavHost
 import com.velo.core.designsystem.theme.VeloTheme
+import kotlin.reflect.KClass
 
 @Composable
 fun VeloApp(
@@ -56,6 +58,14 @@ fun VeloApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val onLiveRide = currentDestination?.hasRoute(LiveRideDestination::class) == true
+    // The graph is flat, so a detail screen (Ride details, Settings, Sensors, Export) belongs to the
+    // tab it was opened from. Switching tabs pops to the start destination (Home), so the stack
+    // holds Home plus at most one other tab: that tab owns the detail screen, otherwise Home does.
+    val selectedTab = remember(backStackEntry) {
+        currentDestination?.topLevel() ?: TopLevelDestination.entries
+            .sortedBy { it == TopLevelDestination.HOME }
+            .firstOrNull { navController.hasOnBackStack(it) }
+    }
     val openLive = { navController.navigateToLiveRide(navOptions { launchSingleTop = true }) }
 
     LaunchedEffect(openLiveRide, backStackEntry != null) {
@@ -85,7 +95,7 @@ fun VeloApp(
             if (activeRide.status != TrackingStatus.IDLE) ActiveRideBar(activeRide, unitSystem, onClick = openLive)
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 TopLevelDestination.entries.forEach { destination ->
-                    val selected = currentDestination.isInHierarchy(destination)
+                    val selected = destination == selectedTab
                     NavigationBarItem(
                         selected = selected,
                         onClick = { navigateToTopLevel(destination) },
@@ -146,5 +156,11 @@ private fun ActiveRideBar(ride: LiveRideState, unitSystem: UnitSystem, onClick: 
     }
 }
 
-private fun NavDestination?.isInHierarchy(destination: TopLevelDestination): Boolean =
-    this?.hierarchy?.any { it.hasRoute(destination.routeClass) } == true
+private fun NavHostController.hasOnBackStack(destination: TopLevelDestination): Boolean =
+    runCatching {
+        @Suppress("UNCHECKED_CAST")
+        getBackStackEntry(destination.routeClass as KClass<Any>)
+    }.isSuccess
+
+private fun NavDestination.topLevel(): TopLevelDestination? =
+    TopLevelDestination.entries.firstOrNull { destination -> hierarchy.any { it.hasRoute(destination.routeClass) } }

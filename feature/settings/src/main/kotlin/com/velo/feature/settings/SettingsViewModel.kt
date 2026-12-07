@@ -51,6 +51,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { updatePreferences.setKeepScreenAwakeDuringRide(enabled) }
     }
 
+    fun setHighContrastRide(enabled: Boolean) {
+        viewModelScope.launch { updatePreferences.setHighContrastRide(enabled) }
+    }
+
     fun openGoalEditor(period: GoalPeriod) {
         viewModelScope.launch {
             val prefs = observeUserPreferences().first()

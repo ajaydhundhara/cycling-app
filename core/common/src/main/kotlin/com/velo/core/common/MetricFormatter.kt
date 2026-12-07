@@ -23,6 +23,15 @@ object MetricFormatter {
         UnitSystem.IMPERIAL -> "mph"
     }
 
+    fun elevationUnit(unitSystem: UnitSystem): String = when (unitSystem) {
+        UnitSystem.METRIC -> "m"
+        UnitSystem.IMPERIAL -> "ft"
+    }
+
+    /** Elevation (gain, or an altitude) in metres or feet, whole units. */
+    fun elevation(meters: Double, unitSystem: UnitSystem, locale: Locale = Locale.getDefault()): FormattedMetric =
+        FormattedMetric(String.format(locale, "%.0f", UnitConversions.elevationFromMeters(meters, unitSystem)), elevationUnit(unitSystem))
+
     fun distance(meters: Double, unitSystem: UnitSystem, locale: Locale = Locale.getDefault()): FormattedMetric {
         val value = UnitConversions.distanceFromMeters(meters.coerceAtLeast(0.0), unitSystem)
         val pattern = if (value < 100) "%.2f" else "%.1f"

@@ -1,5 +1,6 @@
 package com.velo.feature.progress
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.SavedStateHandle
 import com.velo.core.common.testing.MainDispatcherRule
 import com.velo.core.model.UnitSystem
@@ -18,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProgressViewModelTest {
     @get:Rule
     val mainRule = MainDispatcherRule()

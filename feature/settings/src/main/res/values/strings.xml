@@ -10,7 +10,6 @@
     <string name="profile_bicycle">Bicycle</string>
     <string name="profile_sensors">Bluetooth sensors</string>
     <string name="profile_export">Export data</string>
-    <string name="coming_soon">Coming in a later update</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
@@ -26,7 +25,10 @@
     <string name="settings_ride">Ride</string>
     <string name="settings_keep_awake">Keep screen awake</string>
     <string name="settings_keep_awake_desc">Keep the display on while the live ride dashboard is visible</string>
-    <string name="settings_gps">GPS settings</string>
+    <string name="settings_gps">Location settings</string>
+    <string name="settings_gps_desc">Turn location on and choose its accuracy in Android settings</string>
+    <string name="settings_high_contrast">High-contrast ride screen</string>
+    <string name="settings_high_contrast_desc">Black and white dashboard for reading in bright sunlight</string>
     <string name="settings_sensors">Bluetooth sensor management</string>
     <string name="settings_wheel">Wheel circumference</string>
     <string name="settings_data">Data &amp; privacy</string>

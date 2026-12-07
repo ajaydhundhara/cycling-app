@@ -38,9 +38,9 @@ class CscDecoderTest {
     fun `maximum unsigned values do not become negative`() {
         val m = success("03 FF FF FF FF FF FF FF FF FF FF")
         assertEquals(4_294_967_295L, m.wheel!!.cumulativeRevolutions)
-        assertEquals(65_535, m.wheel!!.lastEventTime)
+        assertEquals(65_535, m.wheel.lastEventTime)
         assertEquals(65_535, m.crank!!.cumulativeRevolutions)
-        assertEquals(65_535, m.crank!!.lastEventTime)
+        assertEquals(65_535, m.crank.lastEventTime)
     }
 
     @Test

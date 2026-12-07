@@ -12,12 +12,15 @@ VELO is an offline-first personal cycling fitness app for Android. It records ri
 > - See daily, weekly and monthly analytics with goals, charts and personal records.
 > - Browse ride history by period, open a ride's details (route shape, speed / altitude / cadence charts) and delete rides.
 > - Export rides as GPX 1.1 or CSV through the system file picker.
+> - Switch the live dashboard to a high-contrast black-or-white palette for outdoor reading.
+> - Build a signed release from a local `keystore.properties`.
 >
 > **Not done:**
 > - A map: the map provider decision is still open, so routes are drawn as shapes without map tiles (DECISIONS O-1, D-037).
-> - The release items of Milestone 8 (signing, high-contrast review, battery profiling).
+> - Battery profiling and a device regression run (protocols in [docs/BATTERY.md](docs/BATTERY.md) and [docs/RELEASE.md](docs/RELEASE.md)).
+> - targetSdk 37: reviewed, kept at 36 until it can be run on Android 17 (DECISIONS D-042).
 >
-> Debug and release builds pass, 413 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device or with any real sensor yet**, and no sensor model is claimed compatible. See [TASK_STATUS.md](TASK_STATUS.md).
+> Debug and release builds pass, 424 JVM/Robolectric tests pass, and Lint reports no errors. **Nothing has been tested on a physical device or with any real sensor yet**, and no sensor model is claimed compatible. See [TASK_STATUS.md](TASK_STATUS.md).
 
 ## What works today
 
@@ -59,7 +62,7 @@ Requirements: JDK 17+ (21 tested) and an Android SDK with platform `android-37.1
 ./gradlew test
 ```
 
-Release build (R8-minified, unsigned until Milestone 8) and lint:
+Release build (R8-minified) and lint. It is signed when `keystore.properties` exists (copy `keystore.properties.example`; never commit it), otherwise unsigned. See [docs/RELEASE.md](docs/RELEASE.md):
 
 ```bash
 ./gradlew assembleRelease lintDebug

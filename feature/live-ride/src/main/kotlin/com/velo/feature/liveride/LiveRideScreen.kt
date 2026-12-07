@@ -24,6 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -87,6 +92,7 @@ internal fun LiveRideRoute(
             onDone()
         },
         onOpenRideSetup = onOpenRideSetup,
+        onSetHighContrast = viewModel::setHighContrast,
         onViewRide = { id ->
             viewModel.dismissSummary()
             onViewRide(id)
@@ -104,6 +110,7 @@ internal fun LiveRideScreen(
     onOpenRideSetup: () -> Unit,
     modifier: Modifier = Modifier,
     onViewRide: ((String) -> Unit)? = null,
+    onSetHighContrast: (Boolean) -> Unit = {},
 ) {
     when (uiState) {
         LiveRideUiState.Loading -> Unit
@@ -116,7 +123,10 @@ internal fun LiveRideScreen(
                 VeloPrimaryButton(text = stringResource(R.string.live_open_ride_setup), onClick = onOpenRideSetup)
             },
         )
-        is LiveRideUiState.Riding -> RidingDashboard(uiState, onPause, onResume, onFinish, modifier)
+        // High contrast keeps the app's light/dark choice: black on white or white on black (D-040).
+        is LiveRideUiState.Riding -> VeloTheme(darkTheme = VeloTheme.colors.isDark, highContrast = uiState.highContrast) {
+            RidingDashboard(uiState, onPause, onResume, onFinish, onSetHighContrast, modifier.background(MaterialTheme.colorScheme.background))
+        }
         is LiveRideUiState.Finished -> RideSummary(uiState, onDone, onViewRide, modifier)
     }
 }
@@ -128,6 +138,7 @@ private fun RidingDashboard(
     onPause: () -> Unit,
     onResume: () -> Unit,
     onFinish: () -> Unit,
+    onSetHighContrast: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val ride = state.ride
@@ -143,31 +154,40 @@ private fun RidingDashboard(
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            StatusPill(
-                text = stringResource(
-                    when {
-                        !active -> R.string.live_status_paused
-                        ride.isMoving -> R.string.live_status_recording
-                        else -> R.string.live_status_stopped
-                    },
-                ),
-                level = if (active) StatusLevel.OK else StatusLevel.WARNING,
-                icon = if (active) Icons.Outlined.FiberManualRecord else Icons.Outlined.Pause,
-            )
-            if (ride.trackingMode?.usesGps != false) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 StatusPill(
-                    text = stringResource(ride.gpsSignal.label()),
-                    level = ride.gpsSignal.level(),
-                    icon = Icons.Outlined.GpsFixed,
+                    text = stringResource(
+                        when {
+                            !active -> R.string.live_status_paused
+                            ride.isMoving -> R.string.live_status_recording
+                            else -> R.string.live_status_stopped
+                        },
+                    ),
+                    level = if (active) StatusLevel.OK else StatusLevel.WARNING,
+                    icon = if (active) Icons.Outlined.FiberManualRecord else Icons.Outlined.Pause,
                 )
+                if (ride.trackingMode?.usesGps != false) {
+                    StatusPill(
+                        text = stringResource(ride.gpsSignal.label()),
+                        level = ride.gpsSignal.level(),
+                        icon = Icons.Outlined.GpsFixed,
+                    )
+                }
+                if (ride.trackingMode?.usesSensors == true && active) {
+                    StatusPill(
+                        text = stringResource(ride.sensorSignal.label()),
+                        level = ride.sensorSignal.level(),
+                        icon = Icons.Outlined.Bluetooth,
+                    )
+                }
             }
-            if (ride.trackingMode?.usesSensors == true && active) {
-                StatusPill(
-                    text = stringResource(ride.sensorSignal.label()),
-                    level = ride.sensorSignal.level(),
-                    icon = Icons.Outlined.Bluetooth,
-                )
+            IconToggleButton(
+                checked = state.highContrast,
+                onCheckedChange = onSetHighContrast,
+                modifier = Modifier.size(spacing.largeTouchTarget),
+            ) {
+                Icon(Icons.Outlined.Contrast, contentDescription = stringResource(R.string.live_high_contrast))
             }
         }
 
@@ -220,7 +240,7 @@ private fun RidingDashboard(
                 if (ride.trackingMode == TrackingMode.SENSORS_ONLY) {
                     cadenceTile(ride.cadenceRpm, active)
                 } else {
-                    elevationTile(ride.elevationGainMeters)
+                    elevationTile(ride.elevationGainMeters, units)
                 },
             ) + if (ride.trackingMode == TrackingMode.HYBRID) listOf(cadenceTile(ride.cadenceRpm, active)) else emptyList(),
         )
@@ -283,7 +303,7 @@ private fun RideSummary(state: LiveRideUiState.Finished, onDone: () -> Unit, onV
                 Triple(stringResource(R.string.live_elapsed_time), MetricFormatter.duration(ride.elapsedDurationMillis), null),
                 Triple(stringResource(R.string.live_average_speed), avg.value, avg.unit),
                 Triple(stringResource(R.string.live_max_speed), max.value, max.unit),
-                elevationTile(ride.elevationGainMeters),
+                elevationTile(ride.elevationGainMeters, units),
             ),
         )
         VeloPrimaryButton(text = stringResource(R.string.live_done), onClick = onDone)
@@ -296,9 +316,9 @@ private fun RideSummary(state: LiveRideUiState.Finished, onDone: () -> Unit, onV
 }
 
 @Composable
-private fun elevationTile(meters: Double): Triple<String, String, String?> {
-    // Elevation is shown in metres for both unit systems until a feet formatter exists (M6 analytics).
-    return Triple(stringResource(R.string.live_elevation_gain), "%.0f".format(meters.coerceAtLeast(0.0)), stringResource(R.string.live_unit_meters))
+private fun elevationTile(meters: Double, units: UnitSystem): Triple<String, String, String?> {
+    val gain = MetricFormatter.elevation(meters.coerceAtLeast(0.0), units)
+    return Triple(stringResource(R.string.live_elevation_gain), gain.value, gain.unit)
 }
 
 /** Cadence, or a dash when no crank data is arriving (never a fake zero). */

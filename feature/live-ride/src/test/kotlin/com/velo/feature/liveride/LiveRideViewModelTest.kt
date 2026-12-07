@@ -19,6 +19,7 @@ import com.velo.domain.usecase.ObserveRideUseCase
 import com.velo.domain.usecase.ObserveUserPreferencesUseCase
 import com.velo.domain.usecase.PauseRideUseCase
 import com.velo.domain.usecase.ResumeRideUseCase
+import com.velo.domain.usecase.UpdateDisplayPreferencesUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -26,6 +27,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -49,6 +51,7 @@ class LiveRideViewModelTest {
             PauseRideUseCase(controller),
             ResumeRideUseCase(controller),
             FinishRideUseCase(controller),
+            UpdateDisplayPreferencesUseCase(prefs),
         )
     }
 
@@ -81,6 +84,15 @@ class LiveRideViewModelTest {
     }
 
     @Test
+    fun `high contrast toggle is saved and reflected in the dashboard`() = runTest {
+        controller.state.value = riding()
+        assertFalse((state() as LiveRideUiState.Riding).highContrast)
+        vm.setHighContrast(true); runCurrent()
+        assertTrue((state() as LiveRideUiState.Riding).highContrast)
+        assertTrue(prefs.userPreferences.first().highContrastRide)
+    }
+
+    @Test
     fun `pause and resume go through the controller`() = runTest {
         controller.state.value = riding()
         state()
@@ -99,7 +111,7 @@ class LiveRideViewModelTest {
         }
         val vm2 = LiveRideViewModel(
             ObserveLiveRideUseCase(fake), ObserveUserPreferencesUseCase(prefs), ObserveRideUseCase(rides),
-            PauseRideUseCase(fake), ResumeRideUseCase(fake), FinishRideUseCase(fake),
+            PauseRideUseCase(fake), ResumeRideUseCase(fake), FinishRideUseCase(fake), UpdateDisplayPreferencesUseCase(prefs),
         )
         backgroundScope.launch { vm2.uiState.collect {} }
         vm2.resume(); runCurrent()

@@ -4,6 +4,25 @@ All notable changes to VELO are documented here. Format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Added: Milestone 8 release items
+- High-contrast ride screen: pure black or white palettes with every text pair ≥ 7:1, outlined cards; toggle on the live dashboard and in Settings, saved as a preference (D-040).
+- Release signing from `keystore.properties` (not committed; `keystore.properties.example` added). No file gives an unsigned build; an incomplete file fails the build (D-041).
+- docs/RELEASE.md (signing, R8, versioning, release and regression checklists) and docs/BATTERY.md (static power review, device profiling protocol).
+- `ContrastTest`: WCAG contrast checks for every text and container pair in all four palettes.
+
+### Changed (M8 release items)
+- Palette: four colours adjusted so all text reaches WCAG AA (D-040).
+- The ride notification is reposted only when its text changes.
+- The bottom bar highlights the tab a detail screen was opened from.
+- Elevation is shown in feet for imperial users.
+- Settings: "GPS" (disabled) became "Location settings", which opens the system screen.
+- targetSdk reviewed for Android 17 and kept at 36 (D-042).
+- Fixed all remaining Kotlin compiler warnings.
+- Tests: 11 new, 424 total.
+
+### Not done (M8)
+- Battery profiling, device regression and launching the signed release build: no device available.
+
 ### Added: Milestone 5 (ride history and details)
 - History list (`feature:ride-history`): filters 7 days, 30 days, All and a date range on local calendar dates; rides newest first by local month; weighted totals; interrupted rides marked; rides still recording excluded. Filter kept across process death.
 - `feature:ride-details` (new): metrics (weighted average speed), the route drawn to scale from stored points without a map, speed / altitude / cadence charts over elapsed time with gaps for pauses and missing data, recording info, export this ride, delete with confirmation.

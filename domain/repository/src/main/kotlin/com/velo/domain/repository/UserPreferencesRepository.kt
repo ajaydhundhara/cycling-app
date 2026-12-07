@@ -15,5 +15,6 @@ interface UserPreferencesRepository {
     suspend fun setDailyGoalMeters(meters: Double)
     suspend fun setWeeklyGoalMeters(meters: Double)
     suspend fun setKeepScreenAwakeDuringRide(enabled: Boolean)
+    suspend fun setHighContrastRide(enabled: Boolean)
     suspend fun setPreferredTrackingMode(mode: TrackingMode)
 }

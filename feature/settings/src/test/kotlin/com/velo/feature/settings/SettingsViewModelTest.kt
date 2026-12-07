@@ -52,8 +52,12 @@ class SettingsViewModelTest {
         vm.setTheme(ThemePreference.DARK)
         vm.setUnitSystem(UnitSystem.IMPERIAL)
         vm.setKeepScreenAwake(false)
+        vm.setHighContrastRide(true)
         assertEquals(
-            UserPreferences(theme = ThemePreference.DARK, unitSystem = UnitSystem.IMPERIAL, keepScreenAwakeDuringRide = false),
+            UserPreferences(
+                theme = ThemePreference.DARK, unitSystem = UnitSystem.IMPERIAL,
+                keepScreenAwakeDuringRide = false, highContrastRide = true,
+            ),
             repo.state.value,
         )
         assertEquals(ThemePreference.DARK, state().preferences.theme)

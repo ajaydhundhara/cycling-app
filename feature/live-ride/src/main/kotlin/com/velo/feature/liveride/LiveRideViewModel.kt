@@ -15,6 +15,7 @@ import com.velo.domain.usecase.ObserveRideUseCase
 import com.velo.domain.usecase.ObserveUserPreferencesUseCase
 import com.velo.domain.usecase.PauseRideUseCase
 import com.velo.domain.usecase.ResumeRideUseCase
+import com.velo.domain.usecase.UpdateDisplayPreferencesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,8 @@ sealed interface LiveRideUiState {
         val keepScreenOn: Boolean,
         val commandInProgress: Boolean = false,
         val message: LiveRideMessage? = null,
+        /** Pure black / white dashboard for sunlight (Settings, or the toggle on the dashboard). */
+        val highContrast: Boolean = false,
     ) : LiveRideUiState
 
     /** The ride just finished; its saved totals, read back from the database. */
@@ -59,6 +62,7 @@ class LiveRideViewModel @Inject constructor(
     private val pauseRide: PauseRideUseCase,
     private val resumeRide: ResumeRideUseCase,
     private val finishRide: FinishRideUseCase,
+    private val updatePreferences: UpdateDisplayPreferencesUseCase,
 ) : ViewModel() {
 
     private val commandInProgress = MutableStateFlow(false)
@@ -86,7 +90,7 @@ class LiveRideViewModel @Inject constructor(
     ) { state, prefs, finished, busy, message ->
         when {
             state.status != TrackingStatus.IDLE ->
-                LiveRideUiState.Riding(state, prefs.unitSystem, prefs.keepScreenAwakeDuringRide, busy, message)
+                LiveRideUiState.Riding(state, prefs.unitSystem, prefs.keepScreenAwakeDuringRide, busy, message, prefs.highContrastRide)
             finished != null && finished.status == RideStatus.COMPLETED -> LiveRideUiState.Finished(finished, prefs.unitSystem)
             else -> LiveRideUiState.NoRide
         }
@@ -97,6 +101,11 @@ class LiveRideViewModel @Inject constructor(
     fun resume() = command { resumeRide().toMessage() }
 
     fun finish() = command { if (finishRide() is FinishResult.PersistenceFailed) LiveRideMessage.SAVE_FAILED else null }
+
+    /** Switches the dashboard between the normal and the high-contrast palette (saved as a preference). */
+    fun setHighContrast(enabled: Boolean) {
+        viewModelScope.launch { updatePreferences.setHighContrastRide(enabled) }
+    }
 
     /** The rider closed the summary. */
     fun dismissSummary() {

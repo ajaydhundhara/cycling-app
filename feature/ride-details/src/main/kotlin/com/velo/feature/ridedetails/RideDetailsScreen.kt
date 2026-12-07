@@ -205,7 +205,7 @@ private fun DetailsContent(state: RideDetailsUiState.Ready, zone: ZoneId, modifi
             item(key = "speed") { SpeedChartCard(series, details.charts.speedSource, units, locale) }
         }
         details.charts.elevation?.let { series ->
-            item(key = "elevation") { ElevationChartCard(series, locale) }
+            item(key = "elevation") { ElevationChartCard(series, units, locale) }
         }
         details.charts.cadence?.let { series ->
             item(key = "cadence") { CadenceChartCard(series, locale) }
@@ -266,8 +266,8 @@ private fun MetricsCard(ride: RideSession, units: UnitSystem, locale: Locale) {
                 MetricTile(stringResource(R.string.details_elapsed_time), MetricFormatter.duration(totals.elapsedDurationMillis), null, Modifier.weight(1f))
                 MetricTile(
                     stringResource(R.string.details_elevation_gain),
-                    String.format(locale, "%.0f", totals.elevationGainMeters),
-                    stringResource(R.string.details_unit_meters),
+                    MetricFormatter.elevation(totals.elevationGainMeters, units, locale).value,
+                    MetricFormatter.elevationUnit(units),
                     Modifier.weight(1f),
                 )
             }
@@ -370,9 +370,8 @@ private fun SpeedChartCard(series: ChartSeries, source: SpeedSource?, units: Uni
 }
 
 @Composable
-private fun ElevationChartCard(series: ChartSeries, locale: Locale) {
-    val unit = stringResource(R.string.details_unit_meters)
-    fun f(v: Double) = String.format(locale, "%.0f %s", v, unit)
+private fun ElevationChartCard(series: ChartSeries, units: UnitSystem, locale: Locale) {
+    fun f(v: Double) = MetricFormatter.elevation(v, units, locale).let { "${it.value} ${it.unit}" }
     val end = MetricFormatter.duration(series.durationMillis)
     ChartCard(title = stringResource(R.string.details_elevation_chart), note = stringResource(R.string.details_elevation_note)) {
         TimeSeriesChart(

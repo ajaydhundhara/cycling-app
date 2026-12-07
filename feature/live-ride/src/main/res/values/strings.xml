@@ -16,7 +16,6 @@
     <string name="live_average_speed">Avg speed</string>
     <string name="live_max_speed">Max speed</string>
     <string name="live_elevation_gain">Elevation gain</string>
-    <string name="live_unit_meters">m</string>
     <string name="live_pause">Pause</string>
     <string name="live_resume">Resume</string>
     <string name="live_finish">Finish ride</string>
@@ -36,6 +35,7 @@
     <string name="live_summary_title">Ride saved</string>
     <string name="live_done">Done</string>
     <string name="live_view_details">View ride details</string>
+    <string name="live_high_contrast">High contrast</string>
     <string name="live_sensor_off">Sensor off</string>
     <string name="live_sensor_bluetooth">Bluetooth unavailable</string>
     <string name="live_sensor_connecting">Connecting sensor</string>

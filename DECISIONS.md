@@ -186,6 +186,8 @@ The request listed GPX, both CSVs and SAF for M8. The plan's other M8 items are 
 - targetSdk review (O-5);
 - full device regression.
 
+**Update (M8 release items):** UI polish, the high-contrast review, release signing and the targetSdk review were then done (D-040–D-043). Battery profiling and device regression are still **not done**: no device is available; they have written protocols (docs/BATTERY.md, docs/RELEASE.md §5).
+
 Because ride details (M5) still did not exist, Home's recent rides were made not clickable and the History placeholder pointed to Progress and Export. **Superseded by M5**: recent rides open Ride Details and History is the real list.
 
 ## D-037 Route preview without a map; map provider still open — Accepted (M5), O-1 stays open
@@ -219,6 +221,47 @@ The plan listed Vico charts for speed, elevation, cadence and heart rate. Delive
 - Charts without data are left out, and a ride with none says so.
 - History cards show date, start time, distance, moving time, weighted average speed, interrupted status and non-GPS tracking mode. Max speed and a route thumbnail are on Ride Details only.
 
+## D-040 Palette corrected for contrast; high-contrast ride screen — Accepted (M8), deviates from the spec palette
+
+A contrast audit (`ContrastTest`, WCAG 2.x formula) found text pairs below 4.5:1 in the spec palette (§5.1). Changed, keeping the hue and only darkening or lightening:
+
+| Colour | Spec | Now | Worst pair before → after |
+|---|---|---|---|
+| Dark textSecondary | #8C9B91 | #919F95 | on surfaceHigh 4.43 → ≥ 4.5 |
+| Light primary | #218653 | #1C7347 | on the dialog colour 3.95, on primaryContainer 3.68 → ≥ 4.5 |
+| Light textSecondary | #69776E | #616D65 | 4.07–4.40 → ≥ 4.5 |
+| Light warning | #B7791F | #926119 | as text 3.40 → ≥ 4.5 |
+
+`ContrastTest` now checks every text colour on every background, surface and dialog colour, and the button and container pairs, so a future palette change that breaks AA fails the build.
+
+**High contrast.** Two extra palettes (`VeloTheme(highContrast = true)`), pure black or pure white background, white/black text, and at least **7:1 (AAA)** for every text pair; cards get a 2 dp outline because surfaces are no longer distinguishable by tone. They are used **only on the live ride dashboard**, in the light or dark variant of the current theme, where outdoor reading matters. The rider turns it on with a toggle on the dashboard or in Settings ("High-contrast ride screen"); it is stored in DataStore (`highContrastRide`, default off). The rest of the app keeps the normal palette: applying it app-wide was not asked for and would remove the design's surface hierarchy. The spec's "primary accent only" is kept: the accent is the only colour besides warning and error.
+
+Not verified: how it reads in sunlight on a real screen.
+
+## D-041 Release signing from `keystore.properties` — Accepted (M8)
+
+- Signing reads `keystore.properties` at the project root, or the file given by `-Pvelo.signing.properties`. It is never committed (`.gitignore`); `keystore.properties.example` shows the keys.
+- Without the file the release build is **unsigned**, so it still builds anywhere. With a file that is incomplete or points to a missing keystore, the build **fails** with the missing keys named; it never silently signs with the debug key or skips signing.
+- Verified only with a throwaway key generated for the test: the APK verifies with APK Signature Scheme v2 and the AAB with `jarsigner`. The signed APK has **not been launched**. See docs/RELEASE.md.
+- R8: the existing rules were enough; the mapping shows the navigation route serializers are kept and R8 reports no missing classes.
+
+## D-042 targetSdk stays 36 for now — Accepted (M8), O-5 reviewed, not raised
+
+Desk review of the Android 17 (API 37) changes that apply when targeting 37 (Android Developers "Behavior changes: apps targeting Android 17"): Encrypted Client Hello and certificate transparency by default, `ACCESS_LOCAL_NETWORK`, SMS OTP delay, native library DCL protection, Contacts Provider restrictions, no writes to static final fields, a RemoteViews memory limit and a new `MessageQueue`. VELO has no network access, no SMS, no contacts, no native libraries of its own and uses a standard notification, so **none is expected to affect it**. The `MessageQueue` change and the RemoteViews limit can only be checked by running the app.
+
+Google Play currently requires **API 36** for new apps and updates (deadline 31 August 2026). VELO already meets it. The next requirement (expected to be API 37, in about August 2027, by the yearly pattern) is **not confirmed**.
+
+Decision: keep **targetSdk 36** until the app can be run on an Android 17 device or emulator with targetSdk 37 (instrumented tests plus the regression checklist). Raising it without running it would be a claim nobody has checked. O-5 stays open with that condition.
+
+## D-043 Milestone 8 polish — Accepted (M8)
+
+- **Ride notification updates only when its text changes** (`distinctUntilChanged` on the rendered content). Before, every fix, sensor update and tick reposted it (docs/BATTERY.md §2).
+- **Bottom navigation** highlights the tab a detail screen was opened from: the nearest top-level destination on the back stack. Ride Details highlights History (or Home when opened from Home); Settings, Sensors and Export highlight Profile (or Ride when Sensors is opened from Ride preparation). Before, no tab was highlighted on detail screens.
+- **Elevation in feet** for imperial users (live dashboard, Ride Details tile and altitude chart, Progress summary and records). This was planned in M4 ("metres for both unit systems until the analytics formatters") and had not been done. Exports keep metres (GPX requires metres; the CSV columns are named with `_m`).
+- Settings: the disabled "GPS" row is now "Location settings", which opens the system location screen.
+- All remaining Kotlin compiler warnings fixed (a deprecated icon, missing opt-ins, unnecessary `!!` in tests).
+- The tab rule uses only public Navigation API (`getBackStackEntry`); `currentBackStack` is restricted and fails lint.
+
 ---
 
 ## Open decisions (need review)
@@ -229,5 +272,5 @@ The plan listed Vico charts for speed, elevation, cadence and heart rate. Delive
 | O-2 | **Devices without Google Play Services.** Spec fixes `FusedLocationProviderClient`, which needs GMS. | Still open: M3 ships Fused only. A platform `LocationManager` fallback can be added behind the same `LocationProvider` interface without touching the engine. Needs approval since it extends a fixed decision. On a GMS-less device, `start()` currently fails with `LocationUnavailable`. |
 | O-3 | **Application ID.** Using `com.velo.cycling` (debug: `.debug` suffix). | Confirm before first store upload — it cannot change afterwards. |
 | O-4 | ~~Chart library~~ | Resolved by D-033 (own Canvas charts; Vico not adopted for now). |
-| O-5 | **targetSdk 37.** | Raise during M8 after reviewing Android 17 behaviour changes on a real device. |
+| O-5 | **targetSdk 37.** | Desk review done in M8 (D-042): no change expected to affect VELO. Kept at 36 (meets the current Play requirement). Raise once the app has been run on Android 17 with targetSdk 37. |
 | O-6 | ~~Week start day~~ | Resolved by D-032 (locale's first day of week). |

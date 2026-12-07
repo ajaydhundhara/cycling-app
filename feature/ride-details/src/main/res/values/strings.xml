@@ -17,7 +17,6 @@
     <string name="details_max_speed">Max speed</string>
     <string name="details_elapsed_time">Elapsed time</string>
     <string name="details_elevation_gain">Elevation gain</string>
-    <string name="details_unit_meters">m</string>
     <string name="details_unit_rpm">rpm</string>
 
     <string name="details_route">Route</string>

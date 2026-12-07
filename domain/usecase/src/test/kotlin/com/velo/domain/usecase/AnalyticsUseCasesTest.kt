@@ -1,5 +1,6 @@
 package com.velo.domain.usecase
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.velo.core.model.CalendarContext
 import com.velo.core.model.RideSession
 import com.velo.core.model.RideStatus
@@ -23,6 +24,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AnalyticsUseCasesTest {
     private val berlin = ZoneId.of("Europe/Berlin")
     private val repo = FakeRideRepository()

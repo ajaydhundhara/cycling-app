@@ -18,7 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Bluetooth
-import androidx.compose.material.icons.outlined.BluetoothSearching
+import androidx.compose.material.icons.automirrored.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -474,7 +474,7 @@ private fun ScanSection(state: SensorManagementUiState, actions: SensorActions) 
             VeloPrimaryButton(
                 text = stringResource(R.string.sensors_scan),
                 onClick = actions.onStartScan,
-                icon = Icons.Outlined.BluetoothSearching,
+                icon = Icons.AutoMirrored.Outlined.BluetoothSearching,
                 enabled = state.bluetooth.readyToScan,
             )
             when {

@@ -1,6 +1,7 @@
 package com.velo.app
 
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -88,6 +89,9 @@ class NavigationTest {
         tab("Profile").performClick()
         compose.onNodeWithText("Theme, units, goals and ride options").performClick()
         compose.onNodeWithText("Appearance".uppercase()).assertExists()
+        // Settings is a detail screen of Profile: the Profile tab stays highlighted.
+        tab("Profile").assertIsSelected()
+        tab("Home").assertIsNotSelected()
         // Preference writes go through DataStore asynchronously; wait for the UI to reflect them.
         compose.onNodeWithText("Dark").performClick()
         compose.waitUntil(5_000) { isSelected("Dark") }

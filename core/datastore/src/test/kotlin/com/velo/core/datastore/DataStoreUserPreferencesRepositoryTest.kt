@@ -42,6 +42,7 @@ class DataStoreUserPreferencesRepositoryTest {
         repo.setDailyGoalMeters(30_000.0)
         repo.setWeeklyGoalMeters(150_000.0)
         repo.setKeepScreenAwakeDuringRide(false)
+        repo.setHighContrastRide(true)
         repo.setPreferredTrackingMode(TrackingMode.HYBRID)
 
         assertEquals(
@@ -51,6 +52,7 @@ class DataStoreUserPreferencesRepositoryTest {
                 dailyGoalMeters = 30_000.0,
                 weeklyGoalMeters = 150_000.0,
                 keepScreenAwakeDuringRide = false,
+                highContrastRide = true,
                 preferredTrackingMode = TrackingMode.HYBRID,
             ),
             repo.userPreferences.first(),

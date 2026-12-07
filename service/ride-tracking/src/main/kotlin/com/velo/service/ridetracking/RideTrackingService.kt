@@ -108,13 +108,15 @@ class RideTrackingService : Service() {
                 engine.state,
                 preferences.userPreferences.map { it.unitSystem }.distinctUntilChanged(),
                 problem,
-            ) { state, units, problem -> Triple(state, units, problem) }
-                .collect { (state, units, problem) ->
-                    if (state.status == TrackingStatus.IDLE) {
-                        stopTracking()
-                    } else {
-                        notify(rideNotificationContent(state, units, problem))
-                    }
+            ) { state, units, problem ->
+                // Only the rendered content matters: the engine emits on every fix and tick, but the
+                // notification text changes at most once a second. Reposting identical content costs
+                // a system-server IPC and a remote-view inflation each time (docs/BATTERY.md).
+                if (state.status == TrackingStatus.IDLE) null else rideNotificationContent(state, units, problem)
+            }
+                .distinctUntilChanged()
+                .collect { content ->
+                    if (content == null) stopTracking() else notify(content)
                 }
         }
     }
